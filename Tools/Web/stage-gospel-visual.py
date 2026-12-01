@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import xml.etree.ElementTree as ET
 
 from release_contract import manifest_contract, contract
@@ -121,32 +122,97 @@ def verify_native(xml, receipt, fingerprint):
             'All selected current Unity checks must pass')
 
 
-def verify_browser(path, profile, files):
-    report = read(path)
-    require(report['status']=='passed' and report['profile']==profile and not report['pageErrors']
-            and report.get('confirmedJosephDialogueText') and report.get('confirmedAfterReload'),
-            'Current ordinary-input route and save/reload required: '+profile)
-    expected = {name for name in files if name.startswith('Build/')}
-    actual = {url.split('/Build/',1)[-1] for url, status in report['responses'].items()
-              if '/Build/' in url and status in (200,206,304)}
-    require({Path(name).name for name in expected}<=actual, 'Browser loaded different WebGL files')
+def verify_runtime_responses(report, files):
+    expected = {Path(name).name for name in files if name.startswith('Build/')}
+    loaded = {url.split('/Build/', 1)[-1].split('?', 1)[0]
+              for url, status in report['responses'].items()
+              if '/Build/' in url and status in (200, 206, 304)}
+    require(expected <= loaded, 'Browser loaded different WebGL files')
+
+
+def captured_frames(report, names):
     checked = {}
-    for name in ('field','joseph-dialogue','scripture-book','continued-dialogue'):
+    for name in names:
         row = report['screens'][name]
         image = regular(Path(row['file']))
-        require(image.stat().st_size==row['bytes'] and digest(image)==row['sha256'], 'Browser frame differs')
-        checked[name] = dict(bytes=row['bytes'],sha256=row['sha256'])
-    return report, checked
+        require(image.stat().st_size == row['bytes'] and digest(image) == row['sha256'],
+                'Browser frame differs: ' + name)
+        checked[name] = dict(bytes=row['bytes'], sha256=row['sha256'])
+    return checked
+
+
+def verify_browser(path, profile, files):
+    report = read(path)
+    require(report['status'] == 'passed' and report['profile'] == profile and not report['pageErrors']
+            and report.get('confirmedJosephDialogueText') and report.get('confirmedAfterReload'),
+            'Current ordinary-input route and save/reload required: ' + profile)
+    verify_runtime_responses(report, files)
+    return report, captured_frames(report, ('field', 'joseph-dialogue', 'scripture-book', 'continued-dialogue'))
+
+
+def verify_visitation(path, profile, files):
+    require(path is not None, 'Missing Visitation route browser report: ' + profile)
+    report = read(path)
+    control = {'desktop': 'keyboard and mouse', 'mobile': 'touch events'}[profile]
+    require(report['status'] == 'passed' and report['profile'] == profile and not report['pageErrors']
+            and report['normalInput'] == control and report['selectedSupply'] in ('bread', 'water'),
+            'The packed-supply visit must pass with ordinary controls: ' + profile)
+    for key in ('packed', 'greeting', 'restoredGreeting', 'maryReply', 'joseph'):
+        require(isinstance(report['confirmed'].get(key), str) and report['confirmed'][key].strip(),
+                'Missing on-screen Visitation dialogue: ' + key)
+    verify_runtime_responses(report, files)
+    frames = captured_frames(report, ('mary-invitation', 'packing-choice', 'packed-supply', 'packed-resumed',
+                                      'elizabeth-greeting', 'greeting-restored', 'mary-reply', 'joseph-return'))
+    return dict(selectedSupply=report['selectedSupply'], normalInput=control, frames=frames)
+
+
+def compact_json(value):
+    return (json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n').encode()
+
+
+def visitation_portal(baseline, frame, work):
+    from PIL import Image
+
+    cover = work / 'path-of-dawn.png'
+    with Image.open(regular(frame)) as capture:
+        image = capture.convert('RGB')
+    image.thumbnail((720, 405), Image.Resampling.LANCZOS)
+    image.save(cover, optimize=True)
+    with Image.open(cover) as exported:
+        require(exported.size == image.size and exported.tobytes() == image.tobytes(), 'Portal PNG readback differs')
+    portal = regular(ROOT / 'Tools/Web/index.html')
+    dawn_card = re.compile(r'<article class="world dawn-world">.*?</article>', re.DOTALL)
+    before = regular(baseline / 'index.html').read_text()
+    after = portal.read_text()
+    require(dawn_card.subn('', before) == dawn_card.subn('', after) and len(dawn_card.findall(after)) == 1,
+            'Only the Gospel card may change on the shared portal')
+    files = {'art/path-of-dawn.png': cover, 'index.html': portal}
+    # These inherited inventories describe models. Keep every decoded field and value.
+    for name in ('actor-manifest.json', 'Extracted/C-model.json', 'Extracted/F-model.json'):
+        key = PREFIX + 'ThirdParty/GospelNpr/' + name
+        data = read(baseline / key)
+        target = work / Path(name).name
+        target.write_bytes(compact_json(data))
+        require(read(target) == data, 'Model inventory changed: ' + name)
+        files[key] = target
+    return files
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('baseline','player','build-report','native-xml','native-report','desktop','mobile','review','ci','output'):
         parser.add_argument('--'+name,type=Path,required=True)
+    parser.add_argument('--visitation-desktop', type=Path)
+    parser.add_argument('--visitation-mobile', type=Path)
     parser.add_argument('--source-commit',required=True)
     parser.add_argument('--baseline-public-commit',required=True)
-    parser.add_argument('--profile', choices=('gospel-visual', 'gospel-galilee', 'gospel-atelier', 'gospel-figure', 'gospel-nazareth-opening'), default='gospel-visual')
+    parser.add_argument('--profile', choices=('gospel-visual', 'gospel-galilee', 'gospel-atelier', 'gospel-figure', 'gospel-nazareth-opening', 'gospel-visitation'), default='gospel-visual')
     args=parser.parse_args()
+    with TemporaryDirectory(prefix='gospel-portal-') as work:
+        stage_player(args, Path(work))
+
+
+def stage_player(args, work):
     baseline=read(args.baseline/MANIFEST)
     require(baseline['publishReady'] is True and baseline['gameRevisions']['FantasyCards']==contract(args.profile)['revisions']['FantasyCards'],
             'An existing compatible public Card baseline is required')
@@ -164,13 +230,22 @@ def main():
     replaces['art/path-of-dawn.png']=hero
     replaces.update({PREFIX+'ThirdParty/'+name:ROOT/relative for name,relative in NOTICE_SOURCES.items()})
 
-    if args.profile in ('gospel-atelier', 'gospel-figure', 'gospel-nazareth-opening'):
+    if args.profile in ('gospel-atelier', 'gospel-figure', 'gospel-nazareth-opening', 'gospel-visitation'):
         for name in ('SOURCE-NOTICE.txt', 'source-manifest.json'):
             replaces[PREFIX+'ThirdParty/GalileeAtelier/'+name] = ROOT/'Tools/Art/GalileeAtelier'/name
 
-    if args.profile in ('gospel-figure', 'gospel-nazareth-opening'):
+    if args.profile in ('gospel-figure', 'gospel-nazareth-opening', 'gospel-visitation'):
         for name in ('SOURCE-NOTICE.txt', 'source-manifest.json'):
             replaces[PREFIX+'ThirdParty/GalileeFigure/'+name] = ROOT/'Tools/Art/GalileeFigure'/name
+
+    visits = {}
+    if args.profile == 'gospel-visitation':
+        visits = {mode: verify_visitation(path, mode, files) for mode, path in
+                  (('desktop', args.visitation_desktop), ('mobile', args.visitation_mobile))}
+        require({entry['selectedSupply'] for entry in visits.values()} == {'bread', 'water'},
+                'Both supplies must be exercised across the two Visitation routes')
+        frame = Path(read(args.visitation_desktop)['screens']['elizabeth-greeting']['file'])
+        replaces.update(visitation_portal(args.baseline, frame, work))
 
     stage=args.output.absolute()
     require(stage.resolve()==stage and not stage.exists(),'A fresh regular staging destination is required')
@@ -198,8 +273,10 @@ def main():
                   currentBuilds={'PathOfDawn':{'projectFingerprint':fingerprint}},
                   currentBrowserReports={'PathOfDawn':{mode:checked for mode,(_,checked) in expected.items()}},
                   siteBudgetBytesIncludingManifest=BUDGET)
+    if visits:
+        manifest['visitationBrowserReports'] = visits
     manifest_contract(manifest)
-    raw=(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode()
+    raw = compact_json(manifest) if visits else (json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode()
     total=sum(source.stat().st_size for source in combined.values())+len(raw)
     require(total<BUDGET,'Complete site exceeds its current 985 MB budget')
     stage.mkdir()

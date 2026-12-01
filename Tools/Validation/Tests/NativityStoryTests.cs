@@ -115,6 +115,97 @@ namespace FirstGame.Validation
             Assert.That(journey.Chronicle.Stage, Is.EqualTo(GospelQuestStage.Travel));
         }
 
+        [TestCase(GospelVisitSupply.Bread)]
+        [TestCase(GospelVisitSupply.Water)]
+        public void PackedVisitResumesBothSpeakersAndReturnsToJoseph(GospelVisitSupply supply)
+        {
+            var journey = GospelJourney.NewChronicleJourney();
+            var story = journey.Chronicle;
+            Assert.That(story.TryPackForVisit(supply), Is.False);
+            story.AdvanceStory(out _);
+            story.AdvanceStory(out _);
+            Assert.That(story.CanPackForVisit, Is.True);
+            Assert.That(story.TryPackForVisit(GospelVisitSupply.None), Is.False);
+            Assert.That(story.TryPackForVisit(supply), Is.True);
+            string[] speakers = { "마리아", "엘리사벳", "마리아" };
+            string[] portraits = { "mary", "elizabeth", "mary" };
+            string[] keys = { "2", "visit-elizabeth", "visit-mary" };
+            string[] verses = { "1:38", "1:42, 45", "1:46–47" };
+            for (int i = 0; i < speakers.Length; i++)
+            {
+                journey = GospelJourney.FromSave(FieldJson.Decode<GospelSave>(FieldJson.Encode(journey.CaptureSave())));
+                story = journey.Chronicle;
+                Assert.That(story.VisitSupply, Is.EqualTo(supply));
+                Assert.That(story.CanPackForVisit, Is.False);
+                Assert.That(story.TryPackForVisit(GospelVisitSupply.Water), Is.False);
+                Assert.That(story.IsVisitingElizabeth, Is.EqualTo(i > 0));
+                Assert.That(story.CurrentStoryBeat.Speaker, Is.EqualTo(speakers[i]));
+                Assert.That(story.CurrentStoryBeat.PortraitKey, Is.EqualTo(portraits[i]));
+                Assert.That(story.CurrentStoryBeat.IsDramatized, Is.True);
+                Assert.That(story.CurrentStoryReference, Does.StartWith("누가복음 " + verses[i]));
+                Assert.That(story.StoryVoiceKey, Is.EqualTo("birth-road-bethlehem:" + keys[i]));
+                Assert.That(story.BookPages.All(page => !page.IsDiscovered), Is.True);
+                Assert.That(story.AdvanceStory(out var acquired), Is.True);
+                Assert.That(acquired, Is.Null);
+            }
+            Assert.That(story.VisitSupply, Is.EqualTo(GospelVisitSupply.None));
+            Assert.That(story.IsVisitingElizabeth, Is.False);
+            Assert.That(story.StoryVoiceKey, Is.EqualTo("birth-road-bethlehem:4"));
+            Assert.That(story.CurrentStoryScene.ArtKey, Does.EndWith("nativity-joseph"));
+            GospelReading discovery = null;
+            for (int i = 4; i < 10; i++)
+            {
+                Assert.That(story.AdvanceStory(out discovery), Is.True);
+                Assert.That(discovery != null, Is.EqualTo(i == 9));
+            }
+            Assert.That(discovery.Id, Is.EqualTo("road-bethlehem"));
+            Assert.That(story.DiscoveredCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void LegacyVisitJsonResumesTheSameNarrationAndFollowingJosephScene()
+        {
+            var save = GospelJourney.NewChronicleJourney().CaptureSave();
+            save.chronicle.storyDetailPage = 3;
+            var payload = System.Text.Json.Nodes.JsonNode.Parse(FieldJson.Encode(save));
+            var chronicle = payload["chronicle"].AsObject();
+            Assert.That(chronicle.Remove("visitSupply"), Is.True);
+            Assert.That(chronicle.Remove("visitMarySpeaking"), Is.True);
+            var story = GospelJourney.FromSave(FieldJson.Decode<GospelSave>(payload.ToJsonString())).Chronicle;
+            Assert.That(story.StoryVoiceKey, Is.EqualTo("birth-road-bethlehem:3"));
+            Assert.That(story.CurrentStoryBeat.Speaker, Is.EqualTo("이야기"));
+            story.AdvanceStory(out var acquisition);
+            Assert.That(acquisition, Is.Null);
+            Assert.That(story.StoryVoiceKey, Is.EqualTo("birth-road-bethlehem:4"));
+        }
+
+        [Test]
+        public void VisitProgressCannotLeakIntoOtherBeatsOrReplaceAValidSave()
+        {
+            var journey = GospelJourney.NewChronicleJourney();
+            var story = journey.Chronicle;
+            story.AdvanceStory(out _);
+            story.AdvanceStory(out _);
+            story.TryPackForVisit(GospelVisitSupply.Water);
+            var snapshot = journey.CaptureSave();
+            foreach (var invalid in new Action<GospelChronicleSave>[] {
+                s => s.visitSupply = (GospelVisitSupply)7,
+                s => s.storyDetailPage = 4,
+                s => s.visitMarySpeaking = true,
+                s => { s.visitSupply = GospelVisitSupply.None; s.storyDetailPage = 3; s.visitMarySpeaking = true; }
+            })
+            {
+                var copy = snapshot.Copy();
+                invalid(copy.chronicle);
+                Assert.Throws<ArgumentException>(() => journey.RestoreSave(copy));
+                Assert.That(FieldJson.Encode(journey.CaptureSave()), Is.EqualTo(FieldJson.Encode(snapshot)));
+            }
+            Assert.That(story.AdvanceDialogue(), Is.True);
+            var advanced = GospelJourney.FromSave(journey.CaptureSave()).Chronicle;
+            Assert.That(advanced.VisitSupply, Is.EqualTo(GospelVisitSupply.None));
+            Assert.That(advanced.StoryVoiceKey, Is.EqualTo("birth-road-bethlehem:7"));
+        }
+
         [Test]
         public void AnnunciationAndJosephPrecedeTheCensusAndOtherGospelSourcesRemainInternal()
         {

@@ -216,6 +216,135 @@ namespace PathOfDawn.SmokeTests
             yield return Shot("nazareth-opening-05-workshop");
         }
 
+        [UnityTest] public IEnumerator MaryPacksBreadByKeyboardAndVisitsElizabeth() =>
+            FollowVisitation(GospelVisitSupply.Bread);
+
+        [UnityTest] public IEnumerator MaryPacksWaterFromTheWorldAndVisitsElizabeth() =>
+            FollowVisitation(GospelVisitSupply.Water);
+
+        IEnumerator FollowVisitation(GospelVisitSupply supply)
+        {
+            string item = supply.ToString().ToLowerInvariant();
+            yield return StartOpening();
+            yield return Click("이야기 계속");
+            yield return Click("이야기 계속");
+            Assert.That(App.Chronicle.CurrentStoryBeat.Speaker, Is.EqualTo("마리아"));
+            Assert.That(App.Chronicle.CanPackForVisit, Is.True);
+            Assert.That(SmokeUi.HasText("이야기 계속"), Is.True);
+            yield return Click("길 떠날 채비");
+            Assert.That(App.Ui.CurrentView, Is.EqualTo("visit-pack"));
+            var table = App.OpeningStage.VisitTable;
+            var mary = App.OpeningStage.VisitationCast.Mary;
+            var hand = mary.GetComponent<GospelPackingHand>();
+            Assert.That(hand, Is.Not.Null);
+            yield return Shot("visit-" + item + "-choices", 844, 390);
+            Vector3 rest = table.RestGrip(supply), packed = table.PackedGrip(supply);
+            var other = supply == GospelVisitSupply.Bread ? GospelVisitSupply.Water : GospelVisitSupply.Bread;
+            Vector3 unselectedRest = table.Grip(other).position;
+            var cloth = table.BundleAnchor.GetComponent<MeshFilter>().sharedMesh;
+            var open = cloth.vertices;
+            if (supply == GospelVisitSupply.Bread)
+            {
+                Keys(Key.Digit1); yield return null; yield return null; Keys();
+            }
+            else
+            {
+                var hotspot = GameObject.Find("Visit item Water").GetComponent<RectTransform>();
+                Vector2 position = App.SceneCamera.WorldToScreenPoint(table.Grip(supply).position);
+                Assert.That(RectTransformUtility.RectangleContainsScreenPoint(hotspot, position), Is.True,
+                    "The world waterskin and its touch target must coincide.");
+                addedTouch = InputSystem.AddDevice<Touchscreen>();
+                InputSystem.QueueStateEvent(addedTouch, new TouchState {touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Began, position = position});
+                yield return null; yield return null;
+                InputSystem.QueueStateEvent(addedTouch, new TouchState {touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Ended, position = position});
+            }
+            yield return SmokeUi.WaitUntil(() => App.Ui.CurrentView == "visit-action", 4,
+                "The actual keyboard or world touch starts Mary's packing motion.");
+            Assert.That(App.Chronicle.VisitSupply, Is.EqualTo(supply));
+            bool sampledCarry = false;
+            float leastPalmDistance = float.MaxValue;
+            float deadline = Time.realtimeSinceStartup + 14f;
+            while (!table.IsWrapped && Time.realtimeSinceStartup < deadline)
+            {
+                Vector3 grip = table.Grip(supply).position;
+                if (Vector3.Distance(grip, rest) > .045f && Vector3.Distance(grip, packed) > .045f)
+                {
+                    leastPalmDistance = Mathf.Min(leastPalmDistance, Vector3.Distance(hand.GripPosition, grip));
+                    if (!sampledCarry)
+                    {
+                        sampledCarry = true;
+                        yield return SmokeUi.Capture("PathOfDawn", "g1-" + attempt + "-visit-" + item + "-moving-grip", 1280, 720, settleSeconds: .015f);
+                    }
+                }
+                yield return null;
+            }
+            Assert.That(sampledCarry, Is.True, "The selected prop travels from the table to Mary's bag.");
+            Assert.That(leastPalmDistance, Is.LessThan(.11f), "Mary's rigged palm must reach her moving prop.");
+            Assert.That(Vector3.Distance(table.Grip(other).position, unselectedRest), Is.LessThan(.006f));
+            Assert.That(table.IsWrapped, Is.True);
+            var contactCues = Audio.History.Where(c => c.cue.StartsWith("visit-", StringComparison.Ordinal)).ToArray();
+            Assert.That(contactCues.Select(c => c.cue), Is.EqualTo(new[] { "visit-" + item, "visit-wrap" }));
+            Assert.That(contactCues.All(c => c.clip != null), Is.True);
+            Assert.That(cloth.vertices.Zip(open, Vector3.Distance).Max(), Is.GreaterThan(.09f), "The cloth mesh folds around the selected item.");
+            yield return SmokeUi.WaitUntil(() => SmokeUi.HasText("산길로 출발"), 5, "The packed bag unlocks departure.");
+            yield return Click("성경");
+            yield return Click("여정으로");
+            Assert.That(App.OpeningStage.VisitTable.IsWrapped, Is.True);
+            yield return SmokeUi.LoadBoot(); Audio.NotifyUserGesture(); yield return Click("이어하기");
+            Assert.That(App.Ui.CurrentView, Is.EqualTo("visit-pack"));
+            Assert.That(App.Chronicle.VisitSupply, Is.EqualTo(supply));
+            Assert.That(App.OpeningStage.VisitTable.IsWrapped, Is.True);
+            yield return Shot("visit-" + item + "-packed-restored");
+            yield return Click("산길로 출발");
+            yield return SmokeUi.WaitUntil(() => App.Chronicle.IsVisitingElizabeth && App.Ui.CurrentView == "story", 15,
+                "Mary enters Elizabeth's home and hears her greeting.");
+            AssertVisitGreeting(supply);
+            yield return WaitForVisitVoice();
+            yield return Shot("visit-" + item + "-elizabeth", 844, 390);
+            yield return Shot("visit-" + item + "-elizabeth-desktop");
+            yield return Click("성경"); yield return Click("여정으로");
+            AssertVisitGreeting(supply);
+            yield return SmokeUi.LoadBoot(); Audio.NotifyUserGesture(); yield return Click("이어하기");
+            AssertVisitGreeting(supply);
+            yield return Click("이야기 계속");
+            Assert.That(App.Chronicle.StoryVoiceKey, Does.EndWith(":visit-mary"));
+            Assert.That(SmokeUi.HasText(App.Chronicle.CurrentStoryBeat.Text), Is.True);
+            Assert.That(App.OpeningStage.ReceivedVisitGift.gameObject.activeInHierarchy, Is.True);
+            yield return WaitForVisitVoice();
+            yield return Shot("visit-" + item + "-mary-reply");
+            yield return Click("이야기 계속");
+            Assert.That(App.Chronicle.VisitSupply, Is.EqualTo(GospelVisitSupply.None));
+            Assert.That(App.Chronicle.StoryBeatIndex, Is.EqualTo(4));
+            Assert.That(App.OpeningStage.CurrentSet, Is.EqualTo("workshop"));
+            Assert.That(App.OpeningStage.ReceivedVisitGift, Is.Null);
+            Assert.That(App.Chronicle.DiscoveredCount, Is.Zero);
+        }
+
+        IEnumerator WaitForVisitVoice()
+        {
+            string key = App.Chronicle.StoryVoiceKey;
+            yield return SmokeUi.WaitUntil(() => App.Voice.IsPlaying && App.Voice.CurrentKey == key &&
+                App.Voice.Source != null && App.Voice.Source.isPlaying && App.Voice.Source.time > .7f,
+                7, "The current speaker plays the matching narrated line.");
+        }
+
+        void AssertVisitGreeting(GospelVisitSupply supply)
+        {
+            Assert.That(App.Chronicle.StoryVoiceKey, Does.EndWith(":visit-elizabeth"));
+            Assert.That(App.Chronicle.VisitSupply, Is.EqualTo(supply));
+            Assert.That(App.Chronicle.CurrentStoryBeat.Speaker, Is.EqualTo("엘리사벳"));
+            Assert.That(App.Chronicle.CurrentStoryBeat.PortraitKey, Is.EqualTo("elizabeth"));
+            Assert.That(SmokeUi.HasText(App.Chronicle.CurrentStoryBeat.Text), Is.True);
+            Assert.That(App.OpeningStage.CurrentSet, Is.EqualTo("hill-house"));
+            var gift = App.OpeningStage.ReceivedVisitGift;
+            Assert.That(gift.gameObject.activeInHierarchy, Is.True);
+            Assert.That(gift.name, Does.StartWith(supply.ToString()));
+            var cast = App.OpeningStage.VisitationCast;
+            Assert.That(cast.Elizabeth, Is.SameAs(App.OpeningStage.ModelFor("elizabeth")));
+            Assert.That(cast.Mary.gameObject.activeInHierarchy && cast.Elizabeth.gameObject.activeInHierarchy, Is.True);
+            Assert.That(Vector3.Distance(cast.Mary.Head.position, cast.Elizabeth.Head.position), Is.GreaterThan(.30f));
+        }
+
         [UnityTest] public IEnumerator IllustratedBirthStillRetainsItsVoicedLineAcrossTheBible()
         {
             yield return StartOpening();

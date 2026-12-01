@@ -90,7 +90,16 @@ namespace PathOfDawn.Presentation
                 exploration.enabled = false;
                 travelerVisual.SetActive(false); // Hide only the future-age visual child, never its motor/root.
                 CurrentSet = key;
+                HideVisitTable();
+                HideVisitGift();
+                HideVisitCast();
                 PlaceModels(key, story);
+                if (story.IsVisitingElizabeth)
+                {
+                    ShowVisitGift(story.VisitSupply);
+                    VisitationCast.BeginGreeting();
+                    VisitationCast.SampleGreeting(1);
+                }
                 SetLight(key, story);
                 Frame(key, story);
                 LoadError = "";
@@ -115,6 +124,9 @@ namespace PathOfDawn.Presentation
 
         public void Hide()
         {
+            HideVisitTable();
+            HideVisitGift();
+            HideVisitCast();
             foreach (var view in models.Values)
                 if (view != null) { view.SetSpeaking(false); view.SetEyeline(null); view.SetPortraitVisible(false); }
             if (content != null) content.gameObject.SetActive(false);

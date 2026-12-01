@@ -190,7 +190,7 @@ namespace PathOfDawn.Presentation
             if (page > 0) Text(leaf, page.ToString(), 357, 417, 60, 27, 19, PageQuiet, TextAlignmentOptions.Right);
         }
 
-        public void ShowStory(GospelChronicle story, Action next)
+        public void ShowStory(GospelChronicle story, Action next, Action prepareVisit = null)
         {
             if (story?.CurrentQuest == null || story.CurrentStoryBeat == null) return;
             var turn = story.CurrentStoryBeat;
@@ -229,10 +229,11 @@ namespace PathOfDawn.Presentation
             float left = portrait.Available ? 214 : 27;
             float width = 1136 - left - 27;
             var speaker = Text(dialogue, turn.Speaker, left, 17, width, 33, 25, Gold, TextAlignmentOptions.TopLeft, true);
-            var spoken = Scroll(dialogue, turn.Text, left, 61, width, 101, 28, White);
+            float lineHeight = prepareVisit == null ? 101 : 78;
+            var spoken = Scroll(dialogue, turn.Text, left, 61, width, lineHeight, 28, White);
             spoken.gameObject.name = "Current story dialogue text";
             spoken.lineSpacing = 6;
-            ResizeScroll(spoken, width, 101);
+            ResizeScroll(spoken, width, lineHeight);
             portrait.AvailabilityChanged = visible => {
                 if (spoken == null || speaker == null) return;
                 var scroll = spoken.GetComponentInParent<ScrollRect>();
@@ -242,17 +243,23 @@ namespace PathOfDawn.Presentation
                 speaker.rectTransform.sizeDelta = new Vector2(availableWidth, 33);
                 var holder = (RectTransform)scroll.transform;
                 holder.anchoredPosition = new Vector2(x, -61);
-                holder.sizeDelta = new Vector2(availableWidth, 101);
-                scroll.viewport.sizeDelta = new Vector2(availableWidth, 101);
+                holder.sizeDelta = new Vector2(availableWidth, lineHeight);
+                scroll.viewport.sizeDelta = new Vector2(availableWidth, lineHeight);
                 var edge = scroll.transform.Find("Thin menu rule") as RectTransform;
                 if (edge != null) edge.anchoredPosition = new Vector2(availableWidth - 4, 0);
                 float readingPosition = scroll.verticalNormalizedPosition;
-                ResizeScroll(spoken, availableWidth, 101);
+                ResizeScroll(spoken, availableWidth, lineHeight);
                 scroll.verticalNormalizedPosition = readingPosition;
             };
             // Provenance stays in the Chronicle and the discovered Bible. The
             // conversation itself presents the speaker's actual words.
-            B(dialogue, "이야기 계속", 892, 170, 217, 39, next, true, true);
+            if (prepareVisit == null)
+                B(dialogue, "이야기 계속", 892, 170, 217, 39, next, true, true);
+            else
+            {
+                B(dialogue, "이야기 계속", 615, 142, 234, 71, next);
+                B(dialogue, "길 떠날 채비", 865, 142, 244, 71, prepareVisit, true, true).Select();
+            }
         }
 
         public void ShowStoryReward(GospelReading acquired, int count, int total, Action continueStory)

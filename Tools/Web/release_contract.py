@@ -221,7 +221,17 @@ GOSPEL_NAZARETH_OPENING = {
 }
 
 
+GOSPEL_VISITATION = {
+    **GOSPEL_NAZARETH_OPENING,
+    'name': 'gospel-visitation',
+    'revisions': {**GOSPEL_NAZARETH_OPENING['revisions'], 'PathOfDawn': 'gospel-visitation-2026-12-01'},
+    'reportRoots': {**GOSPEL_NAZARETH_OPENING['reportRoots'], 'PathOfDawn': 'Artifacts/Validation/GospelVisitation'},
+}
+
+
 def contract(name):
+    if name == 'gospel-visitation':
+        return GOSPEL_VISITATION
     if name == 'gospel-nazareth-opening':
         return GOSPEL_NAZARETH_OPENING
     if name == 'gospel-figure':

@@ -14,7 +14,10 @@ namespace PathOfDawn.Presentation
         const string Prefix = "GOSPEL.music";
         const float CrossfadeSeconds = 1.15f;
         static readonly string[] Chapters = { "birth", "temple", "jordan" };
-        static readonly string[] Cues = { "footstep", "jump", "land", "page", "dialogue", "scripture", "ui", "dash" };
+        static readonly string[] Cues = {
+            "footstep", "jump", "land", "page", "dialogue", "scripture", "ui", "dash",
+            "visit-bread", "visit-water", "visit-wrap"
+        };
         readonly AudioSource[] music = new AudioSource[3], environment = new AudioSource[3];
         readonly AudioSource[] effects = new AudioSource[8];
         readonly float[] weights = new float[3], voiceLevels = new float[8];

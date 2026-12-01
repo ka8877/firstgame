@@ -75,6 +75,18 @@ namespace PathOfDawn.SmokeTests
 
         static GospelDialogueTurn ActualTurn(GospelNativityVoice.Line line)
         {
+            if (line.beatIndex == -1)
+            {
+                var story = GospelJourney.NewChronicleJourney().Chronicle;
+                Assert.That(story.AdvanceStory(out _), Is.True);
+                Assert.That(story.AdvanceStory(out _), Is.True);
+                Assert.That(story.TryPackForVisit(GospelVisitSupply.Bread), Is.True);
+                Assert.That(story.AdvanceStory(out _), Is.True);
+                if (line.key == "birth-road-bethlehem:visit-mary")
+                    Assert.That(story.AdvanceStory(out _), Is.True);
+                Assert.That(story.StoryVoiceKey, Is.EqualTo(line.key));
+                return story.CurrentStoryBeat;
+            }
             var quest = GospelChronicleCatalog.Quests.Single(item => item.Id == line.questId);
             for (int legacy = 0; legacy < quest.Dialogue.Count; legacy++)
                 for (int detail = 0; detail < GospelStorybookCatalog.GetDetails(quest, legacy).Count; detail++)
@@ -87,19 +99,31 @@ namespace PathOfDawn.SmokeTests
         [UnityTest]
         public IEnumerator ExactNarrationSourcesRejectChangedTextStaleLoadsAndMutedOrDisabledPlayback()
         {
-            Assert.That(voice.ManifestLineCount, Is.EqualTo(28));
+            Assert.That(voice.ManifestLineCount, Is.EqualTo(30));
             string repository = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", ".."));
             string productionFile = Path.Combine(repository, "Tools/Voice/Nativity/production.json");
             Assert.That(File.Exists(productionFile), Is.True, "The preserved production binds exact source rates, durations and recording hashes.");
             var production = JsonUtility.FromJson<VoiceProduction>(File.ReadAllText(productionFile));
             Assert.That(production.lines.Length, Is.EqualTo(28));
+            string visitFile = Path.Combine(repository, "Tools/Voice/Nativity/visitation-production.json");
+            var visit = JsonUtility.FromJson<VoiceProduction>(File.ReadAllText(visitFile));
+            Assert.That(visit.lines.Select(x => x.key), Is.EquivalentTo(new[] {
+                "birth-road-bethlehem:visit-elizabeth", "birth-road-bethlehem:visit-mary" }));
+            var recordings = production.lines.Concat(visit.lines).ToDictionary(item => item.key);
             Debug.Log("GOSPEL_NATIVITY_IMPORTED_VOICE productionSha256=" + FileSha256(productionFile) +
                 " dspOutputHz=" + AudioSettings.outputSampleRate);
             foreach (var line in voice.ManifestLines)
             {
-                var recording = production.lines.Single(item => item.key == line.key);
+                var recording = recordings[line.key];
                 var turn = ActualTurn(line);
-                Assert.That(line.key, Is.EqualTo(line.questId + ":" + line.beatIndex));
+                if (line.beatIndex >= 0)
+                    Assert.That(line.key, Is.EqualTo(line.questId + ":" + line.beatIndex));
+                else
+                {
+                    Assert.That(line.portraitId, Is.EqualTo(turn.PortraitKey), line.key);
+                    Assert.That(voice.PlayForTurn(line.key, new GospelDialogueTurn(turn.Speaker, "teacher", turn.Text)),
+                        Is.False, "The visit recording must belong to the visible portrait.");
+                }
                 Assert.That(line.text, Is.EqualTo(turn.Text), line.key);
                 Assert.That(line.speaker, Is.EqualTo(turn.Speaker), line.key);
                 Assert.That(line.speechText, Is.EqualTo(turn.Text), "Narration cannot quietly rewrite its visible text.");

@@ -5,6 +5,7 @@ using System.Linq;
 namespace PathOfDawn.Core
 {
     public enum GospelQuestStage { Travel, Talk, Reading, Complete }
+    public enum GospelVisitSupply { None = 0, Bread = 1, Water = 2 }
 
     [Serializable] public sealed class GospelChronicleSave
     {
@@ -12,12 +13,15 @@ namespace PathOfDawn.Core
         // Optional presentation cursor. Older schema-one JSON omits it and
         // resumes at the first detail of the same saved legacy dialogue page.
         public int storyDetailPage;
+        public GospelVisitSupply visitSupply;
+        public bool visitMarySpeaking;
         public GospelQuestStage stage = GospelQuestStage.Reading;
         public bool importedCompletedJourney;
         public List<string> inheritedReadings = new List<string>();
         public List<string> discoveredReadings = new List<string>();
         public GospelChronicleSave Copy() => new GospelChronicleSave {
             version=version,questIndex=questIndex,dialoguePage=dialoguePage,storyDetailPage=storyDetailPage,stage=stage,
+            visitSupply=visitSupply,visitMarySpeaking=visitMarySpeaking,
             importedCompletedJourney=importedCompletedJourney,
             inheritedReadings=inheritedReadings==null?null:new List<string>(inheritedReadings),
             discoveredReadings=discoveredReadings==null?null:new List<string>(discoveredReadings)
@@ -68,8 +72,16 @@ namespace PathOfDawn.Core
         public int StoryDetailIndex => state.storyDetailPage;
         public int StoryBeatIndex => IsComplete?0:GospelStorybookCatalog.GetStoryBeatIndex(CurrentQuest,DialogueIndex,StoryDetailIndex);
         public int StoryBeatCount => IsComplete?0:GospelStorybookCatalog.GetStoryBeatCount(CurrentQuest);
-        public string StoryVoiceKey => IsComplete?"":CurrentQuest.Id+":"+StoryBeatIndex;
-        public string CurrentStoryReference => IsComplete?"":GospelStorybookCatalog.GetDetail(CurrentQuest,DialogueIndex,StoryDetailIndex).Reference;
+        public GospelVisitSupply VisitSupply => state.visitSupply;
+        public bool CanPackForVisit => VisitSupply == GospelVisitSupply.None && AtVisitDetail(2);
+        public bool IsVisitingElizabeth => VisitSupply != GospelVisitSupply.None && AtVisitDetail(3);
+        internal GospelStorybookDetail VisitConversation => IsVisitingElizabeth
+            ? GospelStorybookCatalog.GetVisitConversation(state.visitMarySpeaking) : null;
+        public string StoryVoiceKey => IsVisitingElizabeth
+            ? CurrentQuest.Id + (state.visitMarySpeaking ? ":visit-mary" : ":visit-elizabeth")
+            : IsComplete ? "" : CurrentQuest.Id + ":" + StoryBeatIndex;
+        public string CurrentStoryReference => IsComplete ? "" :
+            (VisitConversation ?? GospelStorybookCatalog.GetDetail(CurrentQuest,DialogueIndex,StoryDetailIndex)).Reference;
         public GospelDialogueTurn CurrentDialogue => Stage==GospelQuestStage.Reading?CurrentQuest.Dialogue[state.dialoguePage]:null;
         public GospelReading CurrentReading => Stage==GospelQuestStage.Reading?CurrentQuest.Reading:null;
         public GospelStorybookScene CurrentStoryScene => IsComplete?null:GospelStorybookCatalog.GetCurrentScene(this);
@@ -82,6 +94,22 @@ namespace PathOfDawn.Core
             .Select((q,i)=>new { quest=q,index=i })
             .Where(x=>!state.importedCompletedJourney||x.index>=GospelChronicleCatalog.FirstAdultQuest||x.quest.Reading==null||HasReading(x.quest.Reading.Id))
             .Select(x=>new GospelQuestJournalEntry(x.quest,x.index<state.questIndex,x.index==state.questIndex)).ToList().AsReadOnly();
+
+        bool AtVisitDetail(int detail) => Stage == GospelQuestStage.Reading && CurrentQuest?.Id == "birth-road-bethlehem"
+            && DialogueIndex == 0 && StoryDetailIndex == detail;
+
+        public bool TryPackForVisit(GospelVisitSupply supply)
+        {
+            if (!CanPackForVisit || (supply != GospelVisitSupply.Bread && supply != GospelVisitSupply.Water)) return false;
+            state.visitSupply = supply;
+            return true;
+        }
+
+        void LeaveVisit()
+        {
+            state.visitSupply = GospelVisitSupply.None;
+            state.visitMarySpeaking = false;
+        }
 
         internal static GospelChronicleSave Import(IReadOnlyList<string> inherited,bool completed)
         {
@@ -124,6 +152,7 @@ namespace PathOfDawn.Core
         public bool AdvanceDialogue()
         {
             if(IsComplete||Stage!=GospelQuestStage.Reading)return false;
+            LeaveVisit();
             state.storyDetailPage=0;
             if(state.dialoguePage+1<DialogueCount) {state.dialoguePage++;return true;}
             var reading=CurrentQuest.Reading;
@@ -137,6 +166,15 @@ namespace PathOfDawn.Core
         {
             acquired=null;
             if(IsComplete||Stage!=GospelQuestStage.Reading)return false;
+            if (IsVisitingElizabeth)
+            {
+                if (!state.visitMarySpeaking)
+                {
+                    state.visitMarySpeaking = true;
+                    return true;
+                }
+                LeaveVisit();
+            }
             var details=GospelStorybookCatalog.GetDetails(CurrentQuest,DialogueIndex);
             if(state.storyDetailPage+1<details.Count)
             {state.storyDetailPage++;return true;}
@@ -167,6 +205,11 @@ namespace PathOfDawn.Core
             if(!save.discoveredReadings.SequenceEqual(expected))throw new ArgumentException("발견한 말씀과 완료한 여정의 순서가 일치하지 않습니다.");
             bool finished=save.questIndex==GospelChronicleCatalog.Quests.Count;
             if(finished!=(save.stage==GospelQuestStage.Complete))throw new ArgumentException("생애 여정의 완료 상태가 일치하지 않습니다.");
+            var story = new GospelChronicle(save);
+            if (!Enum.IsDefined(typeof(GospelVisitSupply), save.visitSupply)
+                || (save.visitSupply != GospelVisitSupply.None && !story.AtVisitDetail(2) && !story.AtVisitDetail(3))
+                || (save.visitMarySpeaking && !story.IsVisitingElizabeth))
+                throw new ArgumentException("마리아의 방문 준비와 대화 위치가 일치하지 않습니다.");
             if(finished)
             {if(save.dialoguePage!=0||save.storyDetailPage!=0)throw new ArgumentException("완료한 여정에 열린 대화가 있습니다.");return;}
             var quest=GospelChronicleCatalog.Quests[save.questIndex];

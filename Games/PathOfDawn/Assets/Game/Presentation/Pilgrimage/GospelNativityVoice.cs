@@ -12,6 +12,7 @@ namespace PathOfDawn.Presentation
     {
         const string PreferenceKey = "GOSPEL.voice.enabled";
         const string ManifestPath = "Voice/GospelNativity/nativity-voice";
+        const string VisitationManifestPath = "Voice/GospelNativity/visitation-voice";
         readonly Dictionary<string, Line> lines = new Dictionary<string, Line>(StringComparer.Ordinal);
         readonly Dictionary<string, AudioClip> loaded = new Dictionary<string, AudioClip>(StringComparer.Ordinal);
         GospelStorybookAudio music;
@@ -30,8 +31,14 @@ namespace PathOfDawn.Presentation
 
         [Serializable] public sealed class Line
         {
-            public string key, questId, speaker, text, speechText, resourcePath, textSha256;
+            public string key, questId, speaker, portraitId, text, speechText, resourcePath, textSha256;
             public int beatIndex;
+
+            public bool Matches(GospelDialogueTurn turn)
+            {
+                return turn != null && speaker == turn.Speaker && text == turn.Text
+                    && (string.IsNullOrEmpty(portraitId) || portraitId == turn.PortraitKey);
+            }
         }
 
         public bool VoiceEnabled { get; private set; }
@@ -67,8 +74,18 @@ namespace PathOfDawn.Presentation
             source.playOnAwake = false; source.loop = false; source.spatialBlend = 0;
             source.pitch = 1; source.dopplerLevel = 0; source.priority = 32;
             if (music != null) music.PlaybackSettingsChanged += ApplyPreferences;
-            var asset = Resources.Load<TextAsset>(ManifestPath);
-            if (asset == null) { Debug.LogWarning("Missing Nativity voice manifest; story remains playable without narration."); return; }
+            LoadManifest(ManifestPath, true);
+            LoadManifest(VisitationManifestPath, false);
+        }
+
+        void LoadManifest(string resourcePath, bool required)
+        {
+            var asset = Resources.Load<TextAsset>(resourcePath);
+            if (asset == null)
+            {
+                if (required) Debug.LogWarning("Missing Nativity voice manifest; story remains playable without narration.");
+                return;
+            }
             Manifest manifest;
             try { manifest = JsonUtility.FromJson<Manifest>(asset.text); }
             catch (Exception error) { Debug.LogWarning("Invalid Nativity voice manifest: " + error.Message); return; }
@@ -103,12 +120,11 @@ namespace PathOfDawn.Presentation
         {
             // Rebuilding the same visible story screen must not restart its sentence.
             if (currentKey == stableKey && (IsPlaying || IsPending) && requested != null &&
-                turn != null && requested.text == turn.Text && requested.speaker == turn.Speaker) return true;
+                requested.Matches(turn)) return true;
             Stop("new-visible-line");
             if (!initialized || !VoiceEnabled || applicationPaused || music == null || !music.CanPlayNarration ||
                 turn == null || string.IsNullOrEmpty(stableKey) || !lines.TryGetValue(stableKey, out var line)) return false;
-            if (!string.Equals(line.text, turn.Text, StringComparison.Ordinal) ||
-                !string.Equals(line.speaker, turn.Speaker, StringComparison.Ordinal))
+            if (!line.Matches(turn))
             { RejectedTextCount++; return false; }
             requested = line; currentKey = stableKey;
             if (loaded.TryGetValue(line.resourcePath, out var clip) && clip != null)
