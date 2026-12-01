@@ -43,6 +43,16 @@ namespace PathOfDawn.Core
         static GospelDialogueTurn Dramatic(string speaker, string portrait, string text)
             => new GospelDialogueTurn(speaker, portrait, text, false, true);
 
+        static readonly GospelStorybookDetail ElizabethGreeting = Detail(
+            Dramatic("엘리사벳", "elizabeth", "마리아야, 너는 여인들 가운데 복을 받았고, 네가 품은 아기도 복을 받았단다. 주님의 말씀이 이루어지리라 믿은 너는 복이 있구나."),
+            "누가복음 1:42, 45를 따른 대화 · 극화");
+        static readonly GospelStorybookDetail MarySong = Detail(
+            Dramatic("마리아", "mary", "제 영혼이 주님을 높이고, 제 마음이 저를 구원하시는 하나님을 기뻐해요."),
+            "누가복음 1:46–47을 따른 찬송 · 극화");
+
+        internal static GospelStorybookDetail GetVisitConversation(bool marySpeaking)
+            => marySpeaking ? MarySong : ElizabethGreeting;
+
         static GospelDialogueTurn Speech(GospelReading reading, int verse, string speaker, string portrait,
             string after = null, string before = null)
         {
@@ -108,7 +118,7 @@ namespace PathOfDawn.Core
         {
             if (story == null) throw new ArgumentNullException(nameof(story));
             if (story.IsComplete || story.Stage != GospelQuestStage.Reading) return null;
-            return GetDetail(story.CurrentQuest, story.DialogueIndex, story.StoryDetailIndex).Turn;
+            return (story.VisitConversation ?? GetDetail(story.CurrentQuest, story.DialogueIndex, story.StoryDetailIndex)).Turn;
         }
 
         static GospelStorybookDetail Detail(GospelDialogueTurn turn, string reference, GospelStorybookScene scene = null)

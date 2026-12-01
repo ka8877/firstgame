@@ -53,6 +53,7 @@ namespace PathOfDawn.Presentation
                 case "jesus-adult":
                 case "jesusadult": role = "JesusAdult"; break;
                 case "mary": role = "Mary"; break;
+                case "elizabeth": role = "Elizabeth"; break;
                 case "joseph": role = "Joseph"; break;
                 case "teacher":
                 case "temple-guide":

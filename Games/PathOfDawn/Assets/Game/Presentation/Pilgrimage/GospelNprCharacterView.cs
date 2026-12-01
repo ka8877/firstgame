@@ -108,6 +108,7 @@ namespace PathOfDawn.Presentation
         public bool IsReady { get; private set; }
         public string LoadError { get; private set; } = "";
         public string ModelIdentity { get; private set; } = "";
+        string RigIdentity => ModelIdentity == "Elizabeth" ? "Mary" : ModelIdentity;
         public string ModelResource { get; private set; } = "";
         public float StandingHeight { get; private set; }
         public Animator Animator { get; private set; }
@@ -170,6 +171,7 @@ namespace PathOfDawn.Presentation
                 case "JesusChild": return 1.42f;
                 case "JesusAdult": return 1.78f;
                 case "Mary": return 1.64f;
+                case "Elizabeth": return 1.53f;
                 case "Joseph": return 1.79f;
                 case "Teacher": return 1.75f;
                 default: throw new ArgumentException("Unknown NPR model identity: " + modelIdentity, nameof(modelIdentity));
@@ -186,8 +188,9 @@ namespace PathOfDawn.Presentation
         public void LoadModel(string identity, float height, Color tint)
         {
             if (!Finite(height) || height <= 0) throw new ArgumentOutOfRangeException(nameof(height));
-            float authoredHeight = HeightFor(identity);
-            ModelIdentity = identity; ModelResource = CharacterResourceRoot + identity;
+            ModelIdentity = identity;
+            float authoredHeight = HeightFor(RigIdentity);
+            ModelResource = CharacterResourceRoot + RigIdentity;
             StandingHeight = height; garmentTint = tint; IsReady = false; LoadError = "";
             if (visualRoot != null) { visualRoot.gameObject.SetActive(false); Destroy(visualRoot.gameObject); }
             Animator = null; Head = RightHand = null;
@@ -240,13 +243,13 @@ namespace PathOfDawn.Presentation
             if (RightHand) RightHand.localScale *= palmScale;
             if (Head == null || RightHand == null)
                 Fail("NPR humanoid is missing its head or right hand: " + ModelResource);
-            var portrait = Head.Find(identity + "__SculptedPortrait");
+            var portrait = Head.Find(RigIdentity + "__SculptedPortrait");
             leftEye = portrait ? portrait.Find("Gaze L") : null;
             rightEye = portrait ? portrait.Find("Gaze R") : null;
             chest = new ActingJoint { bone = Animator.GetBoneTransform(HumanBodyBones.Chest) };
             neck = new ActingJoint { bone = Animator.GetBoneTransform(HumanBodyBones.Neck) };
             head = new ActingJoint { bone = Head };
-            bool gestureLeft = identity == "Mary" || identity == "Teacher";
+            bool gestureLeft = RigIdentity == "Mary" || identity == "Teacher";
             speakingArm = new ActingJoint { bone = Animator.GetBoneTransform(gestureLeft
                 ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm) };
             speakingForearm = new ActingJoint { bone = Animator.GetBoneTransform(gestureLeft
@@ -298,6 +301,7 @@ namespace PathOfDawn.Presentation
 #endif
             SeedOriginalCharacterColorBlocks(renderers);
             ApplyGarmentTint(renderers, tint);
+            if (identity == "Elizabeth") model.AddComponent<GospelElizabethAppearance>().Dress(renderers);
             FindFaceBindings(renderers, blinks, mouths);
             HasSourceExpressionMap = BindSourceExpressions(renderers, mouthI, mouthO, relaxed, concerned, joyful);
             hasMotionSample = false;
@@ -631,7 +635,7 @@ namespace PathOfDawn.Presentation
             }
             ActorExpressions actor = null;
             foreach (var candidate in selectedCatalog.actors)
-                if (candidate.id == ModelIdentity) { if (actor != null) throw new InvalidOperationException("Duplicate expression actor"); actor = candidate; }
+                if (candidate.id == RigIdentity) { if (actor != null) throw new InvalidOperationException("Duplicate expression actor"); actor = candidate; }
             if (actor?.presets == null) throw new InvalidOperationException("Missing expression actor: " + ModelIdentity);
             foreach (var preset in actor.presets)
             {
@@ -655,7 +659,7 @@ namespace PathOfDawn.Presentation
             }
             foreach (var renderer in skins)
             {
-                if (renderer.name != ModelIdentity + "__SculptedPortrait") continue;
+                if (renderer.name != RigIdentity + "__SculptedPortrait") continue;
                 void BindPortrait(string pose, List<FaceBinding> destination)
                 {
                     int index = renderer.sharedMesh.GetBlendShapeIndex(pose);
@@ -801,7 +805,7 @@ namespace PathOfDawn.Presentation
             if (portraitModel != null) { portraitModel.SetActive(false); Destroy(portraitModel); }
             portraitModel = Instantiate(prefab, portraitStage, false);
             portraitModel.name = "Same actual NPR model · neutral portrait";
-            portraitModel.transform.localScale *= StandingHeight / HeightFor(ModelIdentity);
+            portraitModel.transform.localScale *= StandingHeight / HeightFor(RigIdentity);
             foreach (var node in portraitModel.GetComponentsInChildren<Transform>(true)) node.gameObject.layer = PortraitLayer;
             foreach (var collider in portraitModel.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
             foreach (var camera in portraitModel.GetComponentsInChildren<Camera>(true)) camera.enabled = false;
@@ -818,6 +822,8 @@ namespace PathOfDawn.Presentation
             }
             SeedOriginalCharacterColorBlocks(portraitRenderers);
             ApplyGarmentTint(portraitRenderers, garmentTint);
+            if (ModelIdentity == "Elizabeth")
+                portraitModel.AddComponent<GospelElizabethAppearance>().Dress(portraitRenderers);
             FindFaceBindings(portraitRenderers, portraitBlinks, portraitMouths);
             BindSourceExpressions(portraitRenderers, portraitMouthI, portraitMouthO, portraitRelaxed, portraitConcerned, portraitJoyful);
             portraitAnimator = portraitModel.GetComponentInChildren<Animator>(true);

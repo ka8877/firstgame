@@ -27,7 +27,20 @@ namespace PathOfDawn.Presentation
             }
 
             cameraView.farClipPlane = 90;
-            if (performer != null && performer.Head != null)
+            if (story.IsVisitingElizabeth && speaker == "elizabeth")
+            {
+                // Keep the gift and both women in frame during the blessing.
+                // The reply cuts in to Mary's face along the same eyeline.
+                Vector3 hostess = content.InverseTransformPoint(VisitationCast.Elizabeth.EyePosition);
+                Vector3 guest = content.InverseTransformPoint(VisitationCast.Mary.EyePosition);
+                shotAim = Vector3.Lerp(guest, hostess, .54f) + new Vector3(0, -.38f, 0);
+                float distance = 2.8f * Mathf.Max(1f, 1.28f / cameraView.aspect);
+                shotEndEye = shotAim + new Vector3(-.34f, .18f, distance);
+                shotStartEye = shotEndEye + new Vector3(-.075f, .065f, .24f);
+                cameraView.fieldOfView = 38f;
+                shotDuration = 4.5f;
+            }
+            else if (performer != null && performer.Head != null)
             {
                 // The head joint is at the base of the skull. Aim below it to keep the eyes
                 // in the upper third, above the dialogue box, with room along the eyeline.
@@ -37,7 +50,8 @@ namespace PathOfDawn.Presentation
                 float margin = Mathf.Min(1f, cameraView.aspect);
                 shotAim = head + new Vector3(side * (listener ? .19f : .11f) * margin,
                     listener ? -.23f : -.135f, 0) * scale;
-                shotEndEye = head + new Vector3(side * (listener ? .56f : .30f),
+                float lateral = story.IsVisitingElizabeth ? .65f : listener ? .56f : .30f;
+                shotEndEye = head + new Vector3(side * lateral,
                     listener ? .025f : .075f, listener ? 1.95f : 1.36f) * scale;
                 shotStartEye = shotEndEye + new Vector3(side * .065f, .016f, listener ? .18f : .09f);
                 cameraView.fieldOfView = listener ? 39f : 35f;

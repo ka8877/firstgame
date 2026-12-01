@@ -1,0 +1,117 @@
+{
+  "run": "VisitLocalDesktop02",
+  "sourceOrigin": "http://127.0.0.1:34177/",
+  "release": "gospel-visitation-2026-12-01",
+  "route": "ordinary 960x540 desktop keyboard/mouse; bread",
+  "capture": "Passive Chrome DevTools Page.screencastFrame of the actual composed browser viewport; original capture JPEGs. No overlays or image replacement. Each cut holds an actual compositor frame on a 15 fps timebase at normal elapsed speed. The exported video is silent. Capture omits browser chrome and separates the selected actions from test waits, book, and save/reload checks.",
+  "sourceFrames": 190,
+  "captureStartEpoch": 1796118240.442298,
+  "captureEndEpoch": 1796118411.862627,
+  "compositorJpegStreamSha256": "484e008d425918d09129ff25911fed5123e2eec78cfc8f1ca39f7306023c6894",
+  "compositorTimestampIndexSha256": "25bc48ef3c81d1e5e723f7b8a26beca97a17bf6ee9164535f4f9b295401f975b",
+  "segments": [
+    {
+      "label": "빵을 골라 보자기에 싸기",
+      "anchorScreenshot": "packing-action.png",
+      "anchorEpoch": 1796118249.5673482,
+      "sourceStartEpoch": 1796118244.8173482,
+      "sourceEndEpochExclusive": 1796118253.6173482,
+      "videoStartFrame": 0,
+      "videoFrames": 132,
+      "distinctCompositorFrames": 16
+    },
+    {
+      "label": "방에서 출발해 엘리사벳의 인사를 듣기",
+      "anchorScreenshot": "departure.png",
+      "anchorEpoch": 1796118321.4283254,
+      "sourceStartEpoch": 1796118318.1283255,
+      "sourceEndEpochExclusive": 1796118331.5949922,
+      "videoStartFrame": 132,
+      "videoFrames": 202,
+      "distinctCompositorFrames": 13
+    },
+    {
+      "label": "마리아의 대답",
+      "anchorScreenshot": "mary-reply.png",
+      "anchorEpoch": 1796118408.0785334,
+      "sourceStartEpoch": 1796118404.5785334,
+      "sourceEndEpochExclusive": 1796118410.5785334,
+      "videoStartFrame": 334,
+      "videoFrames": 90,
+      "distinctCompositorFrames": 11
+    }
+  ],
+  "streams": [
+    {
+      "codec_name": "h264",
+      "width": 960,
+      "height": 540,
+      "avg_frame_rate": "15/1",
+      "duration": "28.266667",
+      "nb_frames": "424"
+    }
+  ],
+  "outputBytes": 1552390,
+  "outputSha256": "6c980a06c4c51cce2ebf3482f3603a38c0858170b803a38337aaa653c19ff54b",
+  "markerScreenshots": {
+    "mary-invitation": {
+      "sha256": "2e590479c1c00f98e844a41b64277cfd8174cb53a128ea5666a4719ee1af0979",
+      "fileEpoch": 1796118238.30056
+    },
+    "packing-choice": {
+      "sha256": "21f5de6a5df9fb98e4d4f8c57ab83d595175ff50251d7519eefa90fa9a1c7c47",
+      "fileEpoch": 1796118245.8684335
+    },
+    "packing-action": {
+      "sha256": "e72f79ba4faef4e61bd19a4950682530eafd02c1dddfbdfcfeeae0e0487cead0",
+      "fileEpoch": 1796118249.5673482
+    },
+    "packed-supply": {
+      "sha256": "a6c2911058576c0da1de9388816734f1aaad12663fe428bd32dbdd4ec91b9f43",
+      "fileEpoch": 1796118254.799916
+    },
+    "packing-bible": {
+      "sha256": "44cd9ecc92f7b31107d65d51a48e8fbafc27ddf6a8af404c056dc9120d51894a",
+      "fileEpoch": 1796118259.5706975
+    },
+    "packed-after-book": {
+      "sha256": "dbbe9fbf8a2b769aba7a00bdaf261166db5ad054a337fe8ffb1494d3e9a41b95",
+      "fileEpoch": 1796118262.9215236
+    },
+    "packed-resumed": {
+      "sha256": "8605b89e66d60007215aab475754d84739da05d0fb3ffc26e0bc593c816b9fce",
+      "fileEpoch": 1796118316.0147626
+    },
+    "departure": {
+      "sha256": "8dfa0572a1ae140bb6519970a32d81f66d43c3aa2a3a0841baba631ad5707eac",
+      "fileEpoch": 1796118321.4283254
+    },
+    "elizabeth-greeting": {
+      "sha256": "0fdf0c2070926001e469a4cd5d3623be37b994e79c67ecea797b819342828a26",
+      "fileEpoch": 1796118328.5765874
+    },
+    "greeting-bible": {
+      "sha256": "882084c03e1b30bfdda149a2653af0fe50ae2e899348f6b63fa23a9bb079d5f3",
+      "fileEpoch": 1796118336.1413605
+    },
+    "greeting-after-book": {
+      "sha256": "443531e45a2d13b53139b69ebf17b0c50436166a15e798394a492b43fe1cd357",
+      "fileEpoch": 1796118343.6747177
+    },
+    "greeting-restored": {
+      "sha256": "8a051fd3de25d20d94273b16916401492070883ac457ba76fba6c8d2bc76a3aa",
+      "fileEpoch": 1796118400.8847265
+    },
+    "mary-reply": {
+      "sha256": "624120ae24b8e79682d3ee25f905e9ee755b85bec0779938cbcf19f37e5ab858",
+      "fileEpoch": 1796118408.0785334
+    },
+    "joseph-return": {
+      "sha256": "068807bcef72df9ca3401daa01b48eda00a21c2e9858bb01d316d2387f890636",
+      "fileEpoch": 1796118412.9979305
+    }
+  },
+  "buildReceiptSha256": "7ddff1809b1ca255319e726cd9d687c914be68b3c7433b940502a038d669252b",
+  "sourceFingerprint": "2ef1402a3841328e266ba0348d5a1476fda497ed7df8ee8be3f0d1a32a52c981",
+  "inputNormalPlayReportSha256": "c9b96565259d9fd965fb879644bbf738f367c5a41f48d817fcdbb8a36b324f68"
+}

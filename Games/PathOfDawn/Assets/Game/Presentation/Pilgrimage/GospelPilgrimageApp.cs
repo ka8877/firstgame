@@ -12,7 +12,7 @@ using UnityEngine.InputSystem.UI;
 namespace PathOfDawn.Presentation
 {
     /// <summary>The Scripture core owns the story; actual XZ travel owns proximity.</summary>
-    public sealed class GospelPilgrimageApp : MonoBehaviour
+    public sealed partial class GospelPilgrimageApp : MonoBehaviour
     {
         public TMP_FontAsset KoreanFont;
         GospelTitlePortrait titlePortrait;
@@ -161,6 +161,7 @@ namespace PathOfDawn.Presentation
 
         public void ShowTitle()
         {
+            welcomeOnArrival = false;
             Voice?.Stop("title");
             SuspendFieldPresentation();
             ReleasePortraitPresentation();
@@ -375,39 +376,53 @@ namespace PathOfDawn.Presentation
             else OpeningStage.Hide();
             Ui.SetSpatialOpeningStageVisible(opening && OpeningStage.IsVisible);
             var openedStory = Chronicle;
-            Ui.ShowStory(Chronicle, () =>
+            if (Chronicle.VisitSupply != GospelVisitSupply.None && !Chronicle.IsVisitingElizabeth)
             {
-                // A replaced/double-clicked scene callback cannot skip the next
-                // beat, award a later event or mutate a newly loaded story.
-                if (!InGame || Ui.CurrentView != "story" || !ReferenceEquals(Chronicle, openedStory) || Chronicle.Stage != GospelQuestStage.Reading ||
-                    Chronicle.QuestIndex != eventIndex || Chronicle.StoryVoiceKey != beatKey) return;
-                Voice?.Stop("advance");
-                StopSpeakingModel();
-                if (!Chronicle.AdvanceStory(out var acquired)) return;
-                music.Play("dialogue");
-                LastAcquiredReading = acquired;
-                if (acquired != null)
+                PresentVisitTable(true);
+                return;
+            }
+            if (welcomeOnArrival && Chronicle.IsVisitingElizabeth)
+            {
+                welcomeOnArrival = false;
+                PresentVisitGreeting();
+                return;
+            }
+            Ui.ShowStory(Chronicle, () => AdvancePresentedStory(openedStory, eventIndex, beatKey, opening, "story"),
+                Chronicle.CanPackForVisit ? () => BeginVisitPacking(openedStory, beatKey) : (Action)null);
+            Voice?.PlayForTurn(beatKey, Chronicle.CurrentStoryBeat);
+        }
+
+        void AdvancePresentedStory(GospelChronicle openedStory, int eventIndex, string beatKey, bool opening, string expectedView)
+        {
+            // A replaced/double-clicked scene callback cannot skip the next
+            // beat, award a later event or mutate a newly loaded story.
+            if (!InGame || Ui.CurrentView != expectedView || !ReferenceEquals(Chronicle, openedStory) || Chronicle.Stage != GospelQuestStage.Reading ||
+                Chronicle.QuestIndex != eventIndex || Chronicle.StoryVoiceKey != beatKey) return;
+            Voice?.Stop("advance");
+            StopSpeakingModel();
+            if (!Chronicle.AdvanceStory(out var acquired)) return;
+            music.Play("dialogue");
+            LastAcquiredReading = acquired;
+            if (acquired != null)
+            {
+                // Completion owns the discovery. The reward and Bible are
+                // presentations of an already saved page, never read gates.
+                Save(false);
+                if (opening)
                 {
-                    // Completion owns the discovery. The reward and Bible are
-                    // presentations of an already saved page, never read gates.
-                    Save(false);
-                    if (opening)
-                    {
-                        Resume();
-                        Ui.NotifyScriptureAdded();
-                        return;
-                    }
-                    var pages = Chronicle.BookPages;
-                    for (int i = 0; i < pages.Count; i++)
-                        if (pages[i].ReadingId == acquired.Id) { Ui.FocusBiblePage(i); break; }
-                    music.Play("scripture");
-                    Ui.ShowStoryReward(acquired, Chronicle.DiscoveredCount, Chronicle.TotalReadings, Resume);
+                    Resume();
+                    Ui.NotifyScriptureAdded();
                     return;
                 }
-                Save(false);
-                Resume();
-            });
-            Voice?.PlayForTurn(beatKey, Chronicle.CurrentStoryBeat);
+                var pages = Chronicle.BookPages;
+                for (int i = 0; i < pages.Count; i++)
+                    if (pages[i].ReadingId == acquired.Id) { Ui.FocusBiblePage(i); break; }
+                music.Play("scripture");
+                Ui.ShowStoryReward(acquired, Chronicle.DiscoveredCount, Chronicle.TotalReadings, Resume);
+                return;
+            }
+            Save(false);
+            Resume();
         }
 
         void RefreshNpc()
@@ -573,6 +588,7 @@ namespace PathOfDawn.Presentation
 
         void SuspendFieldPresentation(bool clearConversation = true)
         {
+            StopVisitMotion();
             StopSpeakingModel(); HidePortraits();
             if (clearConversation)
             {
