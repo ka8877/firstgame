@@ -1,0 +1,440 @@
+{
+  "sourceCommit": "9d57cdf9da3cec41a5c02f0e42ba0f3127b236bf",
+  "pagesCommit": "e9bac0e0c2d8492a16fb227ec05ea103cd1e8070",
+  "release": "gospel-visitation-2026-12-01",
+  "siteBytes": 984717176,
+  "siteFiles": 15450,
+  "publicWorkflow": "https://github.com/ka8877/firstgame/actions/runs/46626838314",
+  "publicFiles": {
+    "verifiedUtc": "2026-12-01T10:29:50Z",
+    "pagesCommit": "e9bac0e0c2d8492a16fb227ec05ea103cd1e8070",
+    "sourceCommit": "9d57cdf9da3cec41a5c02f0e42ba0f3127b236bf",
+    "gameRevision": "gospel-visitation-2026-12-01",
+    "url": "https://ka8877.github.io/firstgame/",
+    "files": {
+      "build-manifest.json": {
+        "status": 200,
+        "bytes": 2003971,
+        "sha256": "0006f4d133a7a5b7ea4a686b60c5c1b5001ddd4b3fa322e8a1621f390a1d1e52"
+      },
+      "art/path-of-dawn.png": {
+        "status": 200,
+        "bytes": 425410,
+        "sha256": "3349ba8462470bceb3b0cca82735825d63a0618c09b20f6f32c7959a76b055b7"
+      },
+      "games/fantasy-cards/index.html": {
+        "status": 200,
+        "bytes": 28387,
+        "sha256": "e3c2d2bed3102fc4078b5959e3ae817490d9effcf7b860902caf770c06d868f1"
+      },
+      "games/path-of-dawn/Build/0653639b0f9944cb8633a2b709f5962d.data.unityweb": {
+        "status": 200,
+        "bytes": 100272730,
+        "sha256": "65553b9da78f418ee2f95f5858d395307c3fe3ab6f604eec66a7194dbb3a033c"
+      },
+      "games/path-of-dawn/Build/0cc181acb5bd242f40470f2ec87ab5f7.wasm.unityweb": {
+        "status": 200,
+        "bytes": 11380118,
+        "sha256": "0a2c0fbe9febcf2214582a76a50c6680df5ca8cc07434e7f8cab36535136ba56"
+      },
+      "games/path-of-dawn/Build/1a9b34874ef541554e231b6d1f6a4864.framework.js.unityweb": {
+        "status": 200,
+        "bytes": 79874,
+        "sha256": "105e1e9ef4e4d515de41140b6d911032d7a0634e05c26da96e5b46cc05449964"
+      },
+      "games/path-of-dawn/Build/5c19bcbc380cc987f59c71bd61931dfd.loader.js": {
+        "status": 200,
+        "bytes": 117894,
+        "sha256": "d4840040ba91f7bccf7b2e1ac2178b1a3b19462149e1b75c85e1bf7209b06f10"
+      },
+      "games/path-of-dawn/ThirdParty/GalileeAtelier/SOURCE-NOTICE.txt": {
+        "status": 200,
+        "bytes": 4238,
+        "sha256": "b926a80dcf463047403e7812e6b081f73794773324183833dfb3f8d30e553904"
+      },
+      "games/path-of-dawn/ThirdParty/GalileeAtelier/source-manifest.json": {
+        "status": 200,
+        "bytes": 41367,
+        "sha256": "48a0ffd1d5dd06ae52137de79f1ac03253207b32b3e5db5a99f425490cc2f518"
+      },
+      "games/path-of-dawn/index.html": {
+        "status": 200,
+        "bytes": 7277,
+        "sha256": "2a30413a3e5cccb3a9d498455d6a9449ccd9e3a0bddc924f3feb487aacb498d4"
+      },
+      "index.html": {
+        "status": 200,
+        "bytes": 4351,
+        "sha256": "e825c292a101c5c87c534044477d70e504317e078cbaa396a5d34b1465064819"
+      }
+    },
+    "manifestSha256": "0006f4d133a7a5b7ea4a686b60c5c1b5001ddd4b3fa322e8a1621f390a1d1e52"
+  },
+  "publicBrowser": {
+    "desktop": {
+      "visit": {
+        "passed": true,
+        "normalInput": "keyboard and mouse",
+        "reportSha256": "38efef5340b669b86360a2909a768c4921101c1ce03a6097044375e3ce3a1277",
+        "pageErrors": [],
+        "requestsInterruptedUponNavigation": [
+          [
+            "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0653639b0f9944cb8633a2b709f5962d.data.unityweb",
+            "net::ERR_ABORTED"
+          ],
+          [
+            "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0653639b0f9944cb8633a2b709f5962d.data.unityweb",
+            "net::ERR_ABORTED"
+          ]
+        ],
+        "frames": {
+          "title": {
+            "sha256": "d9e65c03750cfed3392c2461e1060e3a5489d967b182f19f6593eb8c23eb8259",
+            "bytes": 715309
+          },
+          "annunciation": {
+            "sha256": "8477e9791f97e02cd001a2e045cd0b19468c592042d47e57765529b228106897",
+            "bytes": 655557
+          },
+          "gabriel": {
+            "sha256": "8398d31363e62fef73978c94dbdc90b6e53e4ee88e3738475da8a02ed7ae1272",
+            "bytes": 685581
+          },
+          "mary-invitation": {
+            "sha256": "4c96a6856659b3129adfc911dfa044c123400f3ea80b1b06a25b7159ee84cb0b",
+            "bytes": 687810
+          },
+          "packing-choice": {
+            "sha256": "d7701f3c99a3fb856589f8bcaed26d543b63f4b174df171de16b73b547ce5a18",
+            "bytes": 701388
+          },
+          "packing-action": {
+            "sha256": "131e16deecb75942dc3656d9535b28fd72509d63f96dfdfe2f3ec79a3ff1abed",
+            "bytes": 733946
+          },
+          "packed-supply": {
+            "sha256": "d0e0070cc752b31d35034095bb501ea341b53dc517ea1edf63122171e9da39b2",
+            "bytes": 710285
+          },
+          "packing-bible": {
+            "sha256": "44cd9ecc92f7b31107d65d51a48e8fbafc27ddf6a8af404c056dc9120d51894a",
+            "bytes": 657645
+          },
+          "packed-after-book": {
+            "sha256": "9e1998343f9c2f2fee9539d0eca3cad2db913d666768f2150507f181722c2a56",
+            "bytes": 711022
+          },
+          "packed-resumed": {
+            "sha256": "47e68fc36074a1f17eaec7378adcf59b043f28f3bac4eb89203fd4fae56c15f8",
+            "bytes": 711141
+          },
+          "departure": {
+            "sha256": "774afa77a639d1f397719a01551c51a691fc75d9ef095dd742d49d146c15d731",
+            "bytes": 729042
+          },
+          "elizabeth-greeting": {
+            "sha256": "25d58e58f0d434812cd39c8ec89ac7a493ac5a59798749da64e72a6dc60334b8",
+            "bytes": 703469
+          },
+          "greeting-bible": {
+            "sha256": "2890e5d4c2ef9ae757851075a710d03de0cabff4b62e4ebda65a6f98b03d78ca",
+            "bytes": 649816
+          },
+          "greeting-after-book": {
+            "sha256": "cac9194c5a01b98c1f1912aabdb5b120dd12061d3d9c0ef75387c6d53cc6c523",
+            "bytes": 703654
+          },
+          "greeting-restored": {
+            "sha256": "5742d6d71e3a33106b0b43427eb9a44b7a80af980d4ce377a9eedb9f4d9ed747",
+            "bytes": 702432
+          },
+          "mary-reply": {
+            "sha256": "963ad15899e01f7bcf810b8b97803bc5e1bc25162406a9ad7e7da5dc0f62dc22",
+            "bytes": 651464
+          },
+          "joseph-return": {
+            "sha256": "e8b99ec404f906f82c48579c8918b14422f36c229a02251cbcda1fff05efe66d",
+            "bytes": 573861
+          }
+        },
+        "runtimeResponses": {
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/5c19bcbc380cc987f59c71bd61931dfd.loader.js": 200,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/1a9b34874ef541554e231b6d1f6a4864.framework.js.unityweb": 200,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0cc181acb5bd242f40470f2ec87ab5f7.wasm.unityweb": 200,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0653639b0f9944cb8633a2b709f5962d.data.unityweb": 304
+        },
+        "selectedSupply": "bread",
+        "confirmed": {
+          "packed": "산길로 출발",
+          "greeting": "엘리사벳\n향        마리아야, 너는 여인들 가운데 복을 받았고, 네가 품은 아기도 복을 받았단다. 주님\nAR 의 말씀이 이루어지리라 믿은 너는 복이 있구나.",
+          "restoredGreeting": "BEAR\n향        마리아야, 너는 여인들 가운데 복을 받았고, 네가 품은 아기도 복을 받았단다. 주님\nAR © 말씀이 이루어지리라 믿은 너는 복이 있구나.",
+          "maryReply": "도 마리아\n 제 영혼이 주님을 높이고, 제 마음이 저를 구원하시는 하나님을 기뻐해요.",
+          "joseph": "잉태를 알게 된 요셉은 그를 드러내지 않고 가만히 끊고자 생각했습니다."
+        }
+      },
+      "straight": {
+        "passed": true,
+        "normalInput": "keyboard and mouse",
+        "reportSha256": "ea55b8c00d18f14db8fb99f1279d495285165268b78e90ad1cf2c31e904a2db1",
+        "pageErrors": [],
+        "requestsInterruptedUponNavigation": [
+          [
+            "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0653639b0f9944cb8633a2b709f5962d.data.unityweb",
+            "net::ERR_ABORTED"
+          ]
+        ],
+        "frames": {
+          "title": {
+            "sha256": "b477e7300bf56d33e556a4d09406bdb011c08eb313bfe8a663b55918e5621c91",
+            "bytes": 715304
+          },
+          "opening": {
+            "sha256": "e863dd8efe3c2eb7943a975ece97a058e30bd35c0eef5d4caab8ab837a2bdc1a",
+            "bytes": 655680
+          },
+          "direct-story-choice": {
+            "sha256": "fac24bbb9d0c722b7fa2725e4d6a13fd172ad7f759a2421e882e0479208624f9",
+            "bytes": 687978
+          },
+          "child-chapter": {
+            "sha256": "2c47ce95ff4c55c7befe2a33fa1a189b446a21b61e420483c436b148377fb1ce",
+            "bytes": 808095
+          },
+          "field": {
+            "sha256": "72ae99689ae9a13d96e75b3058533e17b3f66cebfaea1e549756e7bc23814a94",
+            "bytes": 887386
+          },
+          "walk-1": {
+            "sha256": "f2e14c71b7ba365951b78af10891ad13b463aa4cf6712a78ae185ae8b0a849c0",
+            "bytes": 895088
+          },
+          "walk-2": {
+            "sha256": "2a6741eddae4fc0db1a009b2e5cf61e4f894fe8e86d0a5e2767d1ecb26953dfe",
+            "bytes": 888680
+          },
+          "walk-3": {
+            "sha256": "bfaab22ff9cce16f6bca53fc2a1605ab7fd2e556c833fbf1ef5020f5dea90970",
+            "bytes": 856823
+          },
+          "joseph-dialogue": {
+            "sha256": "cf5b0fb7661d960335b12945a0880086ca4a273e8d05be75e09073bd15f09928",
+            "bytes": 767914
+          },
+          "scripture-book": {
+            "sha256": "53a6f13e9f8972b862345c05c4e3e196492daaaf0556563ef85fe18510357b28",
+            "bytes": 712266
+          },
+          "dialogue-return": {
+            "sha256": "2670d234ff47fc6c0e1ad5f059fad3dfdee6dcc61f662e5344a2fec145bd204e",
+            "bytes": 765117
+          },
+          "continued-dialogue": {
+            "sha256": "f2088d30be8a9916f936142465f84096a991fb2e5ca0e9d23d9cc00669b848da",
+            "bytes": 760614
+          }
+        },
+        "runtimeResponses": {
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/5c19bcbc380cc987f59c71bd61931dfd.loader.js": 200,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/1a9b34874ef541554e231b6d1f6a4864.framework.js.unityweb": 200,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0cc181acb5bd242f40470f2ec87ab5f7.wasm.unityweb": 200,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0653639b0f9944cb8633a2b709f5962d.data.unityweb": 304
+        },
+        "openingStoryInputs": 51,
+        "metresToJoseph": [
+          4.5,
+          3.5,
+          2.6,
+          1.7
+        ],
+        "joseph": "요셉\n\n유월절 길을 떠날 채비가 되었니? 예루살렘까지 함께 가자.",
+        "afterReload": "요셉\n\n유월절 길을 떠날 채비가 되었니? 예루살렘까지 함께 가자.",
+        "retryMethod": "Visible Mary direct choice, 48 paced physical inputs, visible residual controls, CSS viewport geometry."
+      }
+    },
+    "mobile": {
+      "visit": {
+        "passed": true,
+        "normalInput": "touch events",
+        "reportSha256": "e745e069384e1b00473e3d90d90ea3f033520089b739794abeaf0bc0a68ff51a",
+        "pageErrors": [],
+        "requestsInterruptedUponNavigation": [
+          [
+            "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0653639b0f9944cb8633a2b709f5962d.data.unityweb",
+            "net::ERR_ABORTED"
+          ],
+          [
+            "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0653639b0f9944cb8633a2b709f5962d.data.unityweb",
+            "net::ERR_ABORTED"
+          ]
+        ],
+        "frames": {
+          "title": {
+            "sha256": "a7764ba48a6947e59db5fad39f6827da3e5f5ba0fbd99c52b7dc9bc027735937",
+            "bytes": 387311
+          },
+          "annunciation": {
+            "sha256": "d2c94e0bedbb7bc25faf3c0713ad837299b11454fef9b479848750dd2476e30c",
+            "bytes": 354283
+          },
+          "gabriel": {
+            "sha256": "19ff0f35ca984fb9e7f96b2b28f36713938ea41cf80cb274bd0a88a564a2ac22",
+            "bytes": 375518
+          },
+          "mary-invitation": {
+            "sha256": "1e561f2bde66146c759c4406a89fa47cfa43ebd893a804e0c187c94e2c1de5f1",
+            "bytes": 386102
+          },
+          "packing-choice": {
+            "sha256": "42ce6f5f3a3c2adde6523d5b2e2512b392a855646291deea67fbbe51a53580a8",
+            "bytes": 375764
+          },
+          "packing-action": {
+            "sha256": "cdbdf9b4d78bf0403886ffa2059713073463a51291bb4bc4c44d8fdca9951784",
+            "bytes": 390734
+          },
+          "packed-supply": {
+            "sha256": "51ad7a78e4fb38d7cb6ffd1a82d0c3092097f868b11c0d84ee09db1e93b12b9d",
+            "bytes": 381630
+          },
+          "packing-bible": {
+            "sha256": "829e8049de3785992b3a2edba4e5d2e00a5e3d766236d748984e9ad23ed92e83",
+            "bytes": 355117
+          },
+          "packed-after-book": {
+            "sha256": "61d03089c0974e7c36f7ef28fffc0b0530abcdffdecbe2f5b74dea5fab38562b",
+            "bytes": 381297
+          },
+          "packed-resumed": {
+            "sha256": "a33d8569a3e0555dce58110546203054fa079e69cd4ef90af3d6ccd87d2f3700",
+            "bytes": 381461
+          },
+          "departure": {
+            "sha256": "e1eca592ec39f6231338ec8352469ec33a51b96bb89bc88992acd7c573e3cef2",
+            "bytes": 387225
+          },
+          "elizabeth-greeting": {
+            "sha256": "b52e1c6019f9ef2d832b6a0ef9a5c9f1a678ec2da5cf32e0a83b785f122f36c1",
+            "bytes": 379040
+          },
+          "greeting-bible": {
+            "sha256": "cb64e0ea0fb53225922c9b62aa0138f8cc3faea59a77cb240e9c6b276e81a41e",
+            "bytes": 348937
+          },
+          "greeting-after-book": {
+            "sha256": "099027fb44124dd26258ac5b33347572effed66375bc61365c363d4097ffbf16",
+            "bytes": 379156
+          },
+          "greeting-restored": {
+            "sha256": "9d5832cac3dcae77ebaee939af7db2683c3c03b3a1784633339b66b08b2004df",
+            "bytes": 378282
+          },
+          "mary-reply": {
+            "sha256": "d711b229e25ae8357e36edc319fbda7354a14f180653f67efa2551ba708b7924",
+            "bytes": 353610
+          },
+          "joseph-return": {
+            "sha256": "33f63270180f85cf628bde977dfc0a489b6e7122c03008f144ef00bc986464d6",
+            "bytes": 320231
+          }
+        },
+        "runtimeResponses": {
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/5c19bcbc380cc987f59c71bd61931dfd.loader.js": 200,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/1a9b34874ef541554e231b6d1f6a4864.framework.js.unityweb": 200,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0cc181acb5bd242f40470f2ec87ab5f7.wasm.unityweb": 200,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0653639b0f9944cb8633a2b709f5962d.data.unityweb": 304
+        },
+        "selectedSupply": "water",
+        "confirmed": {
+          "packed": "산길로 출발",
+          "greeting": "WEAR\n:         마리아야, 너는 여인들 가운데 복을 받았고, 네가 품은 아기도 복을 받았단다. 주님\n의 말씀이 이루어지리라 믿은 너는 복이 있구나.",
+          "restoredGreeting": "WEAR\n:         마리아야, 너는 여인들 가운데 복을 받았고, 네가 품은 아기도 복을 받았단다. 주님\n의 말씀이 이루어지리라 믿은 너는 복이 있구나.",
+          "maryReply": "© 마리아\ny: 제 영혼이 주님을 높이고, 제 마음이 저를 구원하시는 하나님을 기뻐해요.",
+          "joseph": "잉태를 알게 된 요셉은 그를 드러내지 않고 가만히 끊고자 생각했습니다."
+        }
+      },
+      "straight": {
+        "passed": true,
+        "normalInput": "touch events",
+        "reportSha256": "cd7fc9ce185e3aa9bf386ac7d0e1262cfb60207832d666e034b5116a2d04f70a",
+        "pageErrors": [],
+        "requestsInterruptedUponNavigation": [
+          [
+            "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0653639b0f9944cb8633a2b709f5962d.data.unityweb",
+            "net::ERR_ABORTED"
+          ]
+        ],
+        "frames": {
+          "title": {
+            "sha256": "8446b8eb609d14db7d618775966c32405fd188cce5dd75d6cc90cc99ed72f71b",
+            "bytes": 387721
+          },
+          "opening": {
+            "sha256": "9fd0fb135fdf59842aca576ba3ee604105e26d2f7b39cafc712f42aeac790848",
+            "bytes": 354255
+          },
+          "direct-story-choice": {
+            "sha256": "7c127712e4a5bbd2d67ed7bfa4ef9c1842ba783cac9a17e5fd87b4a0dea7de55",
+            "bytes": 386189
+          },
+          "child-chapter": {
+            "sha256": "55cebab1cf273ef653a573fd04cc0a88e3c4fe10948f05a367ec13248f7d5551",
+            "bytes": 430461
+          },
+          "field": {
+            "sha256": "e24393c213137095092ea36a2455be1893d82bbd68e28ccd4932dff2d0500e93",
+            "bytes": 466387
+          },
+          "walk-1": {
+            "sha256": "92be348bbf1fea8d09942c8702234bf7b4f1cd338fdc64a2b0844866fb3ab22b",
+            "bytes": 470469
+          },
+          "walk-2": {
+            "sha256": "8687fed28f8c679efad6300b977f12fdab63bd8a24bee6a26d576e585c37c823",
+            "bytes": 451894
+          },
+          "joseph-dialogue": {
+            "sha256": "bcf85a8741d3c9013c58a713ea61c735211683925eb4265a7ef54ae08066e26f",
+            "bytes": 411533
+          },
+          "scripture-book": {
+            "sha256": "99a78a83b65d01009a471b8b52b20960387b52568f9f7ea5185e8825d55684cd",
+            "bytes": 388041
+          },
+          "dialogue-return": {
+            "sha256": "00709df95c509564f557243664edc05f8ee3dc0f6c813a15dce238689b2d615b",
+            "bytes": 429658
+          },
+          "continued-dialogue": {
+            "sha256": "00d61329299bb6e7887103887f199e94a73a3ce9d392203d6e9c87822138269d",
+            "bytes": 401624
+          }
+        },
+        "runtimeResponses": {
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/5c19bcbc380cc987f59c71bd61931dfd.loader.js": 304,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0cc181acb5bd242f40470f2ec87ab5f7.wasm.unityweb": 200,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/0653639b0f9944cb8633a2b709f5962d.data.unityweb": 304,
+          "https://ka8877.github.io/firstgame/games/path-of-dawn/Build/1a9b34874ef541554e231b6d1f6a4864.framework.js.unityweb": 200
+        },
+        "openingStoryInputs": 51,
+        "metresToJoseph": [
+          4.5,
+          2.8,
+          1.4
+        ],
+        "joseph": "요셉\n\n유월절 길을 떠날 채비가 되었니? 예루살렘까지 함께 가자.",
+        "afterReload": "요셉\n\n유월절 길을 떠날 채비가 되었니? 예루살렘까지 함께 가자."
+      }
+    }
+  },
+  "blessingJpeg": {
+    "sha256": "707b3cb84f924cfb8251e21740079993b11b1ad6b48dee3d205ca3fbb15bb0f6",
+    "sourceSha256": "25d58e58f0d434812cd39c8ec89ac7a493ac5a59798749da64e72a6dc60334b8"
+  },
+  "earlierDesktopDirectAttempt": {
+    "reportSha256": "03f87cd71341293f08a361932477d1b8b64754cd1a84fede27aa993de255ccda",
+    "completedInputs": 51,
+    "reached": "Joseph dialogue",
+    "reason": "Browser automation timed out measuring the visible Unity canvas bounds.",
+    "pageErrors": []
+  }
+}
