@@ -86,11 +86,176 @@ namespace FirstGame.Editor
             return mat;
         }
 
-        static void FitNeckOpening(GameObject root, string id, Vector4 registration, Texture fittedPigment)
+        static void BindEyes(SkinnedMeshRenderer portrait, Mesh mesh, int[] indices, Vector3[] world)
+        {
+            // The fitted globes sit at different points from the original avatar's eyes.
+            // Two pivots centered on the actual corneas let gaze move inside the lids.
+            var nodes = portrait.bones.Take(2).ToList();
+            var bind = mesh.bindposes.Take(2).ToList();
+            var skin = mesh.boneWeights;
+            // A preceding GFS4 fit can have shared garment influences on the
+            // lower neck. Restore its head/neck binding before recycling the
+            // bone palette, including when reopening an older GFS3 fitting.
+            for (int i = 0; i < skin.Length; ++i)
+            {
+                var w = skin[i];
+                if (w.boneIndex0 < 4 && w.boneIndex1 < 4 && w.boneIndex2 < 4 && w.boneIndex3 < 4) continue;
+                float neck = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(nodes[1].position.y - .014f,
+                    nodes[0].position.y + .010f, world[i].y));
+                skin[i] = new BoneWeight { boneIndex0 = 0, weight0 = 1 - neck, boneIndex1 = 1, weight1 = neck };
+            }
+            float mid = indices.Average(i => world[i].x);
+            foreach (bool right in new[] { false, true })
+            {
+                var region = indices.Where(i => (world[i].x > mid) == right).ToArray();
+                var bounds = new Bounds(world[region[0]], Vector3.zero);
+                foreach (int i in region) bounds.Encapsulate(world[i]);
+                string name = right ? "Gaze R" : "Gaze L";
+                var pivot = portrait.transform.Find(name);
+                if (!pivot)
+                {
+                    pivot = new GameObject(name).transform;
+                    pivot.SetParent(portrait.transform, false);
+                }
+                // The iris is projected onto the corneal cap; include the whole globe
+                // in the center so a rotation cannot pop the cap out of the eye socket.
+                pivot.localRotation = Quaternion.identity;
+                pivot.position = bounds.center;
+                int bone = nodes.Count;
+                nodes.Add(pivot);
+                bind.Add(pivot.worldToLocalMatrix * portrait.localToWorldMatrix);
+                foreach (int i in region) skin[i] = new BoneWeight {boneIndex0 = bone, weight0 = 1};
+            }
+            portrait.bones = nodes.ToArray();
+            mesh.bindposes = bind.ToArray();
+            mesh.boneWeights = skin;
+        }
+
+        // Bring the portrait's existing open skin surface down to the shirt.
+        // At the bottom it follows the same animated shoulder/chest bones as
+        // the sewn neck opening, so turning the head cannot reveal a second collar.
+        static void SewNeck(SkinnedMeshRenderer portrait, SkinnedMeshRenderer figure, int[] rim,
+                            float[] distance, int[] triangles, Vector3[] points, Transform neck)
+        {
+            var mesh = portrait.sharedMesh;
+            var vertices = mesh.vertices;
+            var normals = mesh.normals;
+            var weights = mesh.boneWeights;
+            var bones = portrait.bones.ToList();
+            var binds = mesh.bindposes.ToList();
+            int Bone(Transform bone)
+            {
+                int j = bones.IndexOf(bone);
+                if (j >= 0) return j;
+                bones.Add(bone);
+                binds.Add(bone.worldToLocalMatrix * portrait.transform.localToWorldMatrix);
+                return bones.Count - 1;
+            }
+            var shirt = figure.sharedMesh;
+            var clothing = shirt.vertices;
+            var clothWeights = shirt.boneWeights;
+            var clothBones = figure.bones;
+            var seam = rim.Select(i => figure.transform.TransformPoint(clothing[i])).ToArray();
+            var center = seam.Aggregate(Vector3.zero, (a, b) => a + b) / seam.Length;
+            float Angle(Vector3 p) => Mathf.Atan2(p.x - center.x, p.z - center.z) * Mathf.Rad2Deg;
+            float[] angles = seam.Select(Angle).ToArray();
+            var affected = new float[points.Length];
+            var head = portrait.bones[0];
+            for (int i = 0; i < distance.Length; ++i)
+            {
+                if (distance[i] >= .066f) continue;
+                float amount = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, .066f, distance[i]));
+                affected[i] = amount;
+                var original = points[i];
+                float angle = Angle(original);
+                int before = 0, after = 0;
+                float left = 360, right = 360;
+                for (int k = 0; k < rim.Length; k++)
+                {
+                    float previous = Mathf.Repeat(angle - angles[k], 360);
+                    float next = Mathf.Repeat(angles[k] - angle, 360);
+                    if (previous < left) { left = previous; before = k; }
+                    if (next < right) { right = next; after = k; }
+                }
+                var contact = Vector3.Lerp(seam[before], seam[after], left / Mathf.Max(.0001f, left + right));
+                int j = left < right ? before : after;
+                Vector3 radial = Vector3.ProjectOnPlane(contact - center, Vector3.up).normalized;
+                // Meet the cloth at its actual height even on the higher outer
+                // clavicles. Lowering the entire rim instead leaves a cavity
+                // between the long side of the neck and the sloping collar.
+                // Tuck under the inward-facing sewn return, clear of the
+                // outer face of the collar, where bare skin must never reappear.
+                var target = contact - radial * .0045f - Vector3.up * .0035f;
+                // The base flares into the clavicles while the middle of the
+                // throat follows the actual anatomical neck above that flare.
+                var fitted = Vector3.Lerp(original, target, amount * amount);
+                fitted.y = Mathf.Lerp(original.y, target.y, amount);
+                vertices[i] += portrait.transform.InverseTransformVector(fitted - original);
+                float neckWeight = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(
+                    neck.position.y - .014f, head.position.y + .010f, original.y));
+                var mix = new Dictionary<int, float>();
+                void Add(int index, float w)
+                {
+                    if (w <= .000001f) return;
+                    mix.TryGetValue(index, out float prior);
+                    mix[index] = w + prior;
+                }
+                Add(0, (1 - neckWeight) * (1 - amount));
+                Add(1, neckWeight * (1 - amount));
+                var w = clothWeights[rim[j]];
+                void Garment(int index, float weight)
+                {
+                    if (weight > 0) Add(Bone(clothBones[index]), weight * amount);
+                }
+                Garment(w.boneIndex0, w.weight0);
+                Garment(w.boneIndex1, w.weight1);
+                Garment(w.boneIndex2, w.weight2);
+                Garment(w.boneIndex3, w.weight3);
+                var selected = mix.OrderByDescending(v => v.Value).Take(4).ToArray();
+                var b = new int[4]; var value = new float[4];
+                float total = selected.Sum(v => v.Value);
+                for (int k = 0; k < selected.Length; ++k)
+                { b[k] = selected[k].Key; value[k] = selected[k].Value / total; }
+                weights[i] = new BoneWeight {boneIndex0=b[0],boneIndex1=b[1],boneIndex2=b[2],boneIndex3=b[3],
+                    weight0=value[0],weight1=value[1],weight2=value[2],weight3=value[3]};
+            }
+            // Average normals across UV duplicates before blending into the
+            // unmodified submandibular skin and its original sculpted normals.
+            var shared = new Dictionary<Vector3Int, Vector3>();
+            Vector3Int Key(int i) => Vector3Int.RoundToInt(vertices[i] * 100000);
+            for (int k = 0; k < triangles.Length; k += 3)
+            {
+                int a = triangles[k], b = triangles[k + 1], c = triangles[k + 2];
+                var n = Vector3.Cross(vertices[b] - vertices[a], vertices[c] - vertices[a]);
+                for (int l = 0; l < 3; ++l)
+                {
+                    int i = triangles[k + l];
+                    if (affected[i] <= 0) continue;
+                    var key = Key(i);
+                    shared.TryGetValue(key, out var sum);
+                    shared[key] = sum + n;
+                }
+            }
+            for (int i = 0; i < distance.Length; ++i)
+                if (affected[i] > 0 && shared.TryGetValue(Key(i), out var n) && n.sqrMagnitude > 1e-14f)
+                    normals[i] = Vector3.Slerp(normals[i], n.normalized, Mathf.Min(1, affected[i] * 2)).normalized;
+            portrait.bones = bones.ToArray();
+            mesh.bindposes = binds.ToArray();
+            mesh.boneWeights = weights;
+            mesh.vertices = vertices;
+            mesh.normals = normals;
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+            portrait.localBounds = mesh.bounds;
+        }
+
+        static void FitNeckOpening(GameObject root, string id, Vector4 registration, Texture fittedPigment, string headSource,
+                                   SkinnedMeshRenderer figure, int[] rim, float[] distance)
         {
             var portrait = root.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(
                 r => r.name == id + "__SculptedPortrait");
             var mesh = portrait.sharedMesh;
+            GospelSculptedCastBaker.RestoreFittingGeometry(mesh, headSource, id);
             var animator = root.GetComponentInChildren<Animator>();
             var neck = animator.GetBoneTransform(HumanBodyBones.Neck).position;
             float stature = animator.GetBoneTransform(HumanBodyBones.Head).position.y;
@@ -100,21 +265,29 @@ namespace FirstGame.Editor
             var vertices = mesh.vertices;
             // Fit the collar around a continuous throat. Move only the former shoulder
             // fan inward; the jaw and its complete expression topology keep their rest shape.
+            var originalNormals = mesh.normals;
             foreach (int i in source.Distinct())
             {
                 var offset = (p[i] - neck) / stature;
-                if (offset.y >= .016f)
+                if (offset.y >= .025f)
                     continue;
-                float rx = Mathf.Lerp(.034f, .047f, Mathf.InverseLerp(-.035f, .016f, offset.y));
-                float rz = Mathf.Lerp(.038f, .047f, Mathf.InverseLerp(-.035f, .016f, offset.y));
+                float throat = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.035f, .025f, offset.y));
+                float rx = Mathf.Lerp(.024f, .044f, throat);
+                float rz = Mathf.Lerp(.029f, .046f, throat);
                 float radius = new Vector2(offset.x / rx, (offset.z - .006f) / rz).magnitude;
                 if (radius <= 1.001f)
                     continue;
                 var dest =
                     neck + stature * new Vector3(offset.x / radius, offset.y, .006f + (offset.z - .006f) / radius);
-                vertices[i] += portrait.transform.InverseTransformVector(dest - p[i]);
+                float fit = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.002f, .025f, offset.y));
+                vertices[i] += portrait.transform.InverseTransformVector(dest - p[i]) * fit;
+                var radial = new Vector3(offset.x / (rx * rx), .14f, (offset.z - .006f) / (rz * rz));
+                originalNormals[i] = Vector3.Slerp(originalNormals[i],
+                    portrait.transform.InverseTransformDirection(radial.normalized), .65f * fit).normalized;
             }
             mesh.vertices = vertices;
+            mesh.normals = originalNormals;
+            mesh.RecalculateTangents();
             var materials = portrait.sharedMaterials;
             var eyes = Array.FindIndex(materials, m => m.name == id + " eyes");
             var eyeIds = mesh.GetTriangles(eyes).Distinct().ToArray();
@@ -122,6 +295,11 @@ namespace FirstGame.Editor
             foreach (int i in eyeIds)
                 eyeBounds.Encapsulate(p[i]);
             var eye = eyeBounds.center;
+            var fittedRest = rim == null ? null : GospelSculptedCastBaker.WorldVertices(portrait);
+            BindEyes(portrait, mesh, eyeIds, p);
+            if (rim != null)
+                SewNeck(portrait, figure, rim, distance, source,
+                    fittedRest, animator.GetBoneTransform(HumanBodyBones.Neck));
             var maps = new Vector4[mesh.vertexCount];
             var weights = new Vector2[mesh.vertexCount];
             if (!fittedPigment || !AssetDatabase.Contains(fittedPigment))
@@ -138,23 +316,65 @@ namespace FirstGame.Editor
                 foreach (int i in mesh.GetTriangles(slot).Distinct())
                 {
                     var pos = (p[i] - eye) / registration.x;
+                    if (id != "JesusChild")
+                    {
+                        // Rear/profile pigment was registered before sculpting.
+                        // Return to that photographic scale about the actual eyes.
+                        var scale = GospelSculptedCastBaker.PortraitScale(id);
+                        pos = new Vector3(pos.x / scale.x, pos.y / scale.y, pos.z / scale.z);
+                    }
                     float y = registration.z + pos.y;
                     float angle = (new Vector2(pos.x, pos.z + .049f)).normalized.y;
                     float side = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.85f, -.08f, angle));
                     float back = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.05f, .85f, angle));
-                    float pigment = (isSkin ? .69f : .91f) * back *
-                                    Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.115f, -.037f, pos.y));
-                    float row = Mathf.Clamp(y, registration.z - .066f, .989f);
+                    float lowerLimit = !isSkin && (id == "JesusAdult" || id == "Mary") ? -.119f : -.066f;
+                    float pigment = (isSkin ? .56f : .76f) * back *
+                                    Mathf.SmoothStep(0, 1, Mathf.InverseLerp(lowerLimit - .028f, lowerLimit + .029f, pos.y));
+                    float row = Mathf.Clamp(y, registration.z + lowerLimit, .987f);
                     float rear = (1162.5f + 944 * pos.x) / 2048f;
                     float profile = (1934.5f + .83f * (registration.w - 400 + 944 * pos.z)) / 2048f;
-                    if (isSkin && pos.y < -.045f)
+                    // The skin has a complete face and throat atlas. Harvesting
+                    // color from the pictured jaw paints an extra serrated chin
+                    // that breaks when this real lower jaw turns or speaks.
+                    if (isSkin)
+                        pigment *= Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.043f, -.022f, pos.y));
+                    if (isSkin)
                     {
-                        // Carry the photographed skin continuously across the physical neck to the collar.
-                        float neckMix = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.092f, -.045f, pos.y));
-                        row = Mathf.Clamp(y, registration.y + .011f, registration.y + .051f);
-                        rear = (387.5f - 944 * Mathf.Clamp(pos.x * .45f, -.021f, .021f)) / 2048f;
+                        // Pigment the roots of the existing scalp only above the
+                        // hairline, so a gap between two locks reveals dark roots.
+                        float temples = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.028f, .053f, Mathf.Abs(pos.x)));
+                        float line = Mathf.Lerp(.046f, .019f, temples) - .042f * back;
+                        float roots = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(line, line + .012f, pos.y));
+                        if (roots > 0)
+                        {
+                            row = Mathf.Lerp(row, registration.z + .042f + .18f * pos.y, roots);
+                            rear = Mathf.Lerp(rear, (1162.5f + 300 * pos.x) / 2048f, roots);
+                            side *= 1 - roots;
+                            pigment = Mathf.Lerp(pigment, .97f, roots);
+                        }
+                    }
+                    if (isSkin && pos.y < -.050f)
+                    {
+                        // Register the real bare throat between jaw and tunic.
+                        // The photographed side of the neck contains beard and
+                        // mantle, so only sample the middle of this narrow strip.
+                        float end = id == "JesusAdult" ? 194 : id == "Joseph" ? 205 : 210;
+                        float start = id == "JesusAdult" ? 178 : id == "Joseph" ? 191 : 187;
+                        float throat = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.050f, -.085f, pos.y));
+                        float sourceRow = Mathf.Lerp(start, end, throat);
+                        row = (986f - sourceRow) / 944f;
+                        rear = (387.5f - 944 * Mathf.Clamp(pos.x * .38f, -.015f, .015f)) / 2048f;
                         side = 0;
-                        pigment = neckMix * .87f;
+                        pigment = throat * (rim != null ? .14f : .71f);
+                    }
+                    if (!isSkin && id == "JesusAdult")
+                    {
+                        // The curls end over the collar in 3D. Stop the pigment
+                        // before the red wrap in the rear photograph.
+                        row = Mathf.Max(row, (986f - 160f) / 944f);
+                        float tips = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.085f, -.036f, pos.y));
+                        rear = Mathf.Lerp(rear, (1162.5f + 420 * pos.x) / 2048f, tips);
+                        side *= 1 - tips;
                     }
                     float v = 1 - (986.5f - 944 * row) / 1024f;
                     maps[i] = new Vector4(rear, v, profile, v);
@@ -169,7 +389,8 @@ namespace FirstGame.Editor
         static void Fit(GameObject root, string id, string file)
         {
             using var input = new BinaryReader(File.OpenRead(file));
-            if (System.Text.Encoding.ASCII.GetString(input.ReadBytes(4)) != "GFS3")
+            string version = System.Text.Encoding.ASCII.GetString(input.ReadBytes(4));
+            if (version != "GFS3" && version != "GFS4")
                 throw new InvalidDataException(file);
             var registration =
                 new Vector4(input.ReadSingle(), input.ReadSingle(), input.ReadSingle(), input.ReadSingle());
@@ -219,6 +440,18 @@ namespace FirstGame.Editor
                 triangles[i] = input.ReadInt32();
                 if ((uint)triangles[i] >= (uint)count)
                     throw new InvalidDataException("Invalid triangle");
+            }
+            int[] rim = null;
+            float[] neckDistances = null;
+            if (version == "GFS4")
+            {
+                int sewCount = input.ReadInt32();
+                if (sewCount < 16 || sewCount > 512) throw new InvalidDataException("Invalid neck opening");
+                rim = Enumerable.Range(0, sewCount).Select(_ => input.ReadInt32()).ToArray();
+                if (rim.Any(i => (uint)i >= (uint)count)) throw new InvalidDataException("Unknown neckline vertex");
+                int skinCount = input.ReadInt32();
+                if (skinCount < 512 || skinCount > 30000) throw new InvalidDataException("Invalid neck fitting");
+                neckDistances = Enumerable.Range(0, skinCount).Select(_ => input.ReadSingle()).ToArray();
             }
             if (input.BaseStream.Position != input.BaseStream.Length)
                 throw new InvalidDataException("Unexpected fitting data");
@@ -275,7 +508,8 @@ namespace FirstGame.Editor
             renderer.localBounds = mesh.bounds;
             renderer.updateWhenOffscreen = true;
             renderer.enabled = true;
-            FitNeckOpening(root, id, registration, renderer.sharedMaterial.GetTexture("_BaseMap"));
+            string source = Path.Combine(Path.GetDirectoryName(Path.GetDirectoryName(file)), id + ".head");
+            FitNeckOpening(root, id, registration, renderer.sharedMaterial.GetTexture("_BaseMap"), source, renderer, rim, neckDistances);
             foreach (var former in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 if (former.name == id + "__OpenVeil")
                     former.enabled = false;

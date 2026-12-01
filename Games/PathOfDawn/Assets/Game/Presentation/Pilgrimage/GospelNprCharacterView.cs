@@ -37,6 +37,35 @@ namespace PathOfDawn.Presentation
             public float release;
             public bool hasSample;
         }
+        // The Animator evaluates first. Add small upper-body motions to its current
+        // sample and restore only our own last write when a clip leaves a joint alone.
+        struct ActingJoint
+        {
+            public Transform bone;
+            Quaternion baseline, written;
+            bool sampled;
+
+            public void Restore()
+            {
+                if (!bone) return;
+                var current = bone.localRotation;
+                if (sampled && Mathf.Abs(Quaternion.Dot(current, written)) > .9999999f)
+                    bone.localRotation = baseline;
+                baseline = bone.localRotation;
+            }
+
+            public void Turn(Quaternion worldTurn)
+            {
+                if (!bone) return;
+                bone.rotation = worldTurn * bone.rotation;
+                written = bone.localRotation;
+                sampled = true;
+            }
+        }
+        ActingJoint chest, neck, head, speakingArm, speakingForearm;
+        Transform leftEye, rightEye;
+        Vector3? eyeline;
+        float bodyClock, actorPhase, eyeYaw, eyePitch, headYaw, headPitch;
         RestingFinger[] fingers = Array.Empty<RestingFinger>();
 
         [Serializable] sealed class ExpressionCatalog { public int schema; public ActorExpressions[] actors; }
@@ -62,7 +91,8 @@ namespace PathOfDawn.Presentation
         SkinnedMeshRenderer travellingMantle;
         int leftHem, rightHem, leftKneeHem, rightKneeHem;
         Transform leftThigh, rightThigh, leftKnee, rightKnee;
-        float hemPhase, hemTravel;
+        float hemSwing, hemTravel;
+        Transform leftFoot, rightFoot;
         float desiredYaw = 180, nextBlink, blinkStart = -100;
         float speechStarted, speechBlend, faceClock, relaxedWeight, concernWeight, joyWeight;
         string activeStoryExpressionKey;
@@ -84,6 +114,21 @@ namespace PathOfDawn.Presentation
         public Transform VisualRoot => visualRoot;
         public Transform FootRoot => transform;
         public Transform Head { get; private set; }
+        public Vector3 FaceForward
+        {
+            get
+            {
+                Vector3 body = visualRoot != null ? visualRoot.forward : transform.forward;
+                if (leftEye == null || rightEye == null) return body;
+                Vector3 forward = Vector3.Cross(rightEye.position - leftEye.position, Vector3.up);
+                if (forward.sqrMagnitude < .000001f) return body;
+                return Vector3.Dot(forward, body) >= 0 ? forward.normalized : -forward.normalized;
+            }
+        }
+
+        public Vector3 EyePosition => leftEye != null && rightEye != null
+            ? (leftEye.position + rightEye.position) * .5f
+            : Head != null ? Head.position + Vector3.up * .05f : transform.position + Vector3.up * (StandingHeight * .91f);
         public Transform RightHand { get; private set; }
         public IReadOnlyList<SkinnedMeshRenderer> SkinnedRenderers => rendererView;
         public IReadOnlyList<Transform> Bones => boneView;
@@ -187,8 +232,28 @@ namespace PathOfDawn.Presentation
             Animator.Update(0);
             Head = Animator.GetBoneTransform(HumanBodyBones.Head);
             RightHand = Animator.GetBoneTransform(HumanBodyBones.RightHand);
+            // Scale at the wrist so the phalanges, grip, and their skeleton
+            // share the same proportions when a sleeve uncovers the palm.
+            var leftHand = Animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            float palmScale = identity == "Joseph" || identity == "JesusAdult" ? 1.16f : 1.07f;
+            if (leftHand) leftHand.localScale *= palmScale;
+            if (RightHand) RightHand.localScale *= palmScale;
             if (Head == null || RightHand == null)
                 Fail("NPR humanoid is missing its head or right hand: " + ModelResource);
+            var portrait = Head.Find(identity + "__SculptedPortrait");
+            leftEye = portrait ? portrait.Find("Gaze L") : null;
+            rightEye = portrait ? portrait.Find("Gaze R") : null;
+            chest = new ActingJoint { bone = Animator.GetBoneTransform(HumanBodyBones.Chest) };
+            neck = new ActingJoint { bone = Animator.GetBoneTransform(HumanBodyBones.Neck) };
+            head = new ActingJoint { bone = Head };
+            bool gestureLeft = identity == "Mary" || identity == "Teacher";
+            speakingArm = new ActingJoint { bone = Animator.GetBoneTransform(gestureLeft
+                ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm) };
+            speakingForearm = new ActingJoint { bone = Animator.GetBoneTransform(gestureLeft
+                ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm) };
+            eyeline = ConversationTarget = null;
+            actorPhase = StableIdentityHash(identity + "|" + transform.parent?.name) % 4093 * .0131f;
+            bodyClock = eyeYaw = eyePitch = headYaw = headPitch = 0;
             renderers = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             travellingMantle = Array.Find(renderers, r => r.name.EndsWith("__TravelCostume", StringComparison.Ordinal));
             leftHem = travellingMantle ? travellingMantle.sharedMesh.GetBlendShapeIndex("MantleStepLeft") : -1;
@@ -199,7 +264,9 @@ namespace PathOfDawn.Presentation
             rightThigh = Animator.GetBoneTransform(HumanBodyBones.RightUpperLeg);
             leftKnee = Animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
             rightKnee = Animator.GetBoneTransform(HumanBodyBones.RightLowerLeg);
-            hemPhase = hemTravel = 0;
+            leftFoot = Animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+            rightFoot = Animator.GetBoneTransform(HumanBodyBones.RightFoot);
+            hemSwing = hemTravel = 0;
             if (renderers.Length == 0) Fail("NPR model has no SkinnedMeshRenderer: " + ModelResource);
             var bones = new List<Transform>(); var seen = new HashSet<Transform>();
             foreach (var renderer in renderers)
@@ -264,6 +331,7 @@ namespace PathOfDawn.Presentation
         public void UpdatePoseDetails()
         {
             if (!IsReady || leftKneeHem < 0 || !travellingMantle) return;
+            ApplyActing();
             float activity = Mathf.Lerp(1f, .68f, Mathf.Clamp01(MeasuredPlanarSpeed / 4.3f));
             for (int i = 0; i < fingers.Length; ++i)
             {
@@ -277,6 +345,85 @@ namespace PathOfDawn.Presentation
             }
             UpdateKneeHem(leftKneeHem, leftThigh, leftKnee);
             UpdateKneeHem(rightKneeHem, rightThigh, rightKnee);
+        }
+
+        public void SetEyeline(Vector3? worldEyePoint)
+        {
+            if (worldEyePoint.HasValue)
+            {
+                var p = worldEyePoint.Value;
+                if (!Finite(p.x) || !Finite(p.y) || !Finite(p.z))
+                    throw new ArgumentOutOfRangeException(nameof(worldEyePoint));
+            }
+            eyeline = worldEyePoint;
+        }
+
+        void ApplyActing()
+        {
+            chest.Restore(); neck.Restore(); head.Restore();
+            speakingArm.Restore(); speakingForearm.Restore();
+            // The inhalation is quicker than the release. A separate phrase accent
+            // carries through the forearm before relaxing again at the comma.
+            float breathing = Mathf.Sin(bodyClock * 1.46f + actorPhase);
+            float still = 1 - Mathf.Clamp01(MeasuredPlanarSpeed / 2.5f);
+            float accent = Syllable(Mathf.Repeat(bodyClock + actorPhase, 4.65f), .32f, 1.18f, 2.75f)
+                * speechBlend * still;
+            Vector3 across = visualRoot.right;
+            Vector3 up = visualRoot.up;
+            chest.Turn(Quaternion.AngleAxis((-.85f * breathing - 1.35f * accent) * still, across));
+            speakingArm.Turn(Quaternion.AngleAxis(-9f * accent, across));
+            speakingForearm.Turn(Quaternion.AngleAxis(-15f * accent, across));
+
+            float nod = speechBlend * still * Mathf.Sin(bodyClock * 3.37f + actorPhase) * 1.25f;
+            neck.Turn(Quaternion.AngleAxis(headYaw * .32f, up) *
+                      Quaternion.AngleAxis(headPitch * .30f + .35f * breathing * still, across));
+            head.Turn(Quaternion.AngleAxis(headYaw * .68f, up) *
+                      Quaternion.AngleAxis(headPitch * .70f + nod, across));
+
+            // These eye pivots are fitted at the true centers in the portrait's
+            // forward-facing local frame. A small convergence keeps close targets
+            // unified and the steady neutral pose has parallel visual axes.
+            float converge = 0;
+            if (eyeline.HasValue && leftEye && rightEye)
+            {
+                float distance = Vector3.Distance(eyeline.Value, (leftEye.position + rightEye.position) * .5f);
+                float halfSpan = Vector3.Distance(leftEye.position, rightEye.position) * .5f;
+                converge = Mathf.Clamp(Mathf.Atan2(halfSpan, Mathf.Max(.5f, distance)) * Mathf.Rad2Deg, 0, 2.6f);
+            }
+            if (leftEye) leftEye.localRotation = Quaternion.Euler(eyePitch, eyeYaw + converge, 0);
+            if (rightEye) rightEye.localRotation = Quaternion.Euler(eyePitch, eyeYaw - converge, 0);
+        }
+
+        void TickEyeline(float dt)
+        {
+            bodyClock += dt;
+            float yaw = 0, pitch = 0;
+            if (eyeline.HasValue && leftEye)
+            {
+                var origin = (leftEye.position + rightEye.position) * .5f;
+                var delta = visualRoot.InverseTransformDirection(eyeline.Value - origin);
+                yaw = Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg;
+                pitch = -Mathf.Atan2(delta.y, Mathf.Max(.01f, new Vector2(delta.x, delta.z).magnitude)) * Mathf.Rad2Deg;
+                // An offscreen speaker behind an actor first gets a glance, rather
+                // than pushing the neck around past its anatomical range.
+                yaw = Mathf.Clamp(yaw, -39, 39);
+                pitch = Mathf.Clamp(pitch, -25, 22);
+            }
+            float smoothHead = 1 - Mathf.Exp(-4.5f * dt);
+            headYaw = Mathf.Lerp(headYaw, .61f * yaw, smoothHead);
+            headPitch = Mathf.Lerp(headPitch, .61f * pitch, smoothHead);
+            float smoothEye = 1 - Mathf.Exp(-13.5f * dt);
+            // Subtract the animated gaze axis too: the resting clip already turns
+            // the face sideways relative to the character root.
+            if (eyeline.HasValue && leftEye)
+            {
+                Vector3 ray = leftEye.parent.InverseTransformDirection(eyeline.Value - leftEye.position);
+                yaw = Mathf.Atan2(ray.x, ray.z) * Mathf.Rad2Deg;
+                pitch = -Mathf.Atan2(ray.y, new Vector2(ray.x, ray.z).magnitude) * Mathf.Rad2Deg;
+            }
+            float fixation = Mathf.Sin(bodyClock * 1.83f + actorPhase);
+            eyeYaw = Mathf.Lerp(eyeYaw, Mathf.Clamp(yaw + .78f * fixation, -15f, 15f), smoothEye);
+            eyePitch = Mathf.Lerp(eyePitch, Mathf.Clamp(pitch, -11f, 12f), smoothEye);
         }
 
         void UpdateKneeHem(int shape, Transform thigh, Transform knee)
@@ -306,6 +453,10 @@ namespace PathOfDawn.Presentation
         public void SetMotion(Vector3 actualVelocity, bool grounded, float worldYaw)
         {
             velocity = Finite(actualVelocity.x) && Finite(actualVelocity.y) && Finite(actualVelocity.z) ? actualVelocity : Vector3.zero;
+            if (velocity.sqrMagnitude > .01f && ConversationTarget.HasValue)
+            {
+                eyeline = ConversationTarget = null;
+            }
             onGround = grounded;
             if (Finite(worldYaw)) desiredYaw = Mathf.Repeat(worldYaw, 360);
             if (!hasMotionSample && visualRoot != null)
@@ -320,6 +471,8 @@ namespace PathOfDawn.Presentation
                 throw new ArgumentOutOfRangeException(nameof(worldPosition));
             var delta = worldPosition - transform.position; delta.y = 0;
             if (delta.sqrMagnitude > .0001f) desiredYaw = Mathf.Repeat(Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg, 360);
+            if (!ConversationTarget.HasValue || (ConversationTarget.Value - worldPosition).sqrMagnitude > .0001f)
+                SetEyeline(worldPosition + Vector3.up * (StandingHeight * .88f));
             velocity = Vector3.zero; onGround = true; ConversationTarget = worldPosition;
             if (visualRoot != null) visualRoot.rotation = Quaternion.Euler(0, desiredYaw, 0);
             MotionState = "Idle";
@@ -370,15 +523,21 @@ namespace PathOfDawn.Presentation
             Animator.SetFloat(VerticalSpeedId, onGround ? 0 : velocity.y);
             if (visualRoot != null)
                 visualRoot.rotation = Quaternion.RotateTowards(visualRoot.rotation, Quaternion.Euler(0, desiredYaw, 0), 720 * dt);
-            if (leftHem >= 0 && rightHem >= 0)
+            float gait = onGround ? Mathf.SmoothStep(0, 1, Mathf.Clamp01(speed / 1.2f)) : 0;
+            Animator.speed = Mathf.Lerp(1, Mathf.Clamp(1.72f / StandingHeight, .88f, 1.24f), gait);
+            if (leftHem >= 0 && rightHem >= 0 && leftFoot && rightFoot)
             {
                 hemTravel = Mathf.Lerp(hemTravel, Mathf.Clamp01(speed / 4.3f), 1 - Mathf.Exp(-5.2f * dt));
-                hemPhase = Mathf.Repeat(hemPhase + dt * (1.38f + 2.72f * speed), 2 * Mathf.PI);
-                float swing = Mathf.Sin(hemPhase);
+                // Cloth trails the evaluated legs when accelerating, turning, or
+                // stopping. The same stride that plants the sandal lifts the hem.
+                float separation = Vector3.Dot(rightFoot.position - leftFoot.position, visualRoot.forward);
+                float stride = Mathf.Clamp(separation / (.30f * StandingHeight), -1, 1);
+                hemSwing = Mathf.Lerp(hemSwing, stride, 1 - Mathf.Exp(-12f * dt));
                 float rest = 2.6f + 1.8f * Mathf.Sin(Time.time * 1.4f);
-                travellingMantle.SetBlendShapeWeight(leftHem, rest + 92 * hemTravel * Mathf.Max(0, -swing));
-                travellingMantle.SetBlendShapeWeight(rightHem, rest + 92 * hemTravel * Mathf.Max(0, swing));
+                travellingMantle.SetBlendShapeWeight(leftHem, rest + 92 * hemTravel * Mathf.Max(0, -hemSwing));
+                travellingMantle.SetBlendShapeWeight(rightHem, rest + 92 * hemTravel * Mathf.Max(0, hemSwing));
             }
+            TickEyeline(dt);
             TickFace();
             if (HasVisiblePortrait && portraitAnimator != null)
             {
@@ -714,6 +873,7 @@ namespace PathOfDawn.Presentation
 
         void OnDisable()
         {
+            eyeline = ConversationTarget = null;
             speaking = false; speechBlend = relaxedWeight = concernWeight = joyWeight = 0;
             expressionCue = ExpressionCue.Neutral; activeStoryExpressionKey = null;
             foreach (var bindings in new[] { blinks, mouths, mouthI, mouthO, relaxed, concerned, joyful }) SetFaceWeights(bindings, 0);

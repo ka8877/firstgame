@@ -1,0 +1,211 @@
+{
+  "revision": "gospel-nazareth-opening-2026-12-01",
+  "engine": "Unity 6000.3.26f1",
+  "projectFingerprint": "f995174e15ef067d65a1a1112143ac10ae868c9be113f179ae1eb78504b53313",
+  "sourceInputCount": 3523,
+  "coreTests": {
+    "passed": 311,
+    "failed": 0
+  },
+  "unityEditMode": {
+    "selected": 24,
+    "passed": 24,
+    "resultXmlSha256": "47711aee6cd744fdf16456eceafb86cfe1ac87ea942d56d97255f5d7276e7048",
+    "tests": [
+      "Firstgame.GospelVisualRebuild.Tests.GospelHero20261119AssetTests.AdmittedChildRetainsActual109Bones122MorphsCompleteSkinAndSevenHumanMotions",
+      "Firstgame.GospelVisualRebuild.Tests.GospelHero20261119AssetTests.AllSixAdmittedEnvironmentFilesKeepOriginalBytesAndCorrectLinearOpenGlNormalImport",
+      "Firstgame.GospelVisualRebuild.Tests.GospelHero20261119AssetTests.NeutralFeetPeriodClothSourceAlphaAndNormalFallbackAreActualNewPrefabProperties",
+      "Firstgame.GospelVisualRebuild.Tests.GospelHero20261119LiveTests.HeadFrameFollowsOnlyItsCloneHeadPreservesPerSlotOverridesAndInvalidatesOnDisable",
+      "Firstgame.GospelVisualRebuild.Tests.GospelHero20261119LiveTests.NewEnvironmentActuallyLoadsThreePairsRestoresLightsAndDisposesOnlyWorldOwnedResources",
+      "Firstgame.GospelVisualRebuild.Tests.GospelHero20261119LiveTests.NewViewUsesActualExpressionsLocomotionAndIndependentRiggedPortraitLifecycle",
+      "PathOfDawn.SmokeTests.GospelIllustratedSpeakerSmokeTests.IllustratedMarySpeakerSurvivesBibleAndActualReloadWithoutMovingPhysicalStory",
+      "PathOfDawn.SmokeTests.GospelLivingUiSmokeTests.LiveMinimapTracksRealTravelAndOpensTheSameWorldMapWithoutAdvancingStory",
+      "PathOfDawn.SmokeTests.GospelLivingWorldSmokeTests.DialogueCompletionKeepsJosephAndPeopleAcrossBookAndReload",
+      "PathOfDawn.SmokeTests.GospelLivingWorldSmokeTests.MovingJohnConversationRestoresExactAcceptedNpcPose",
+      "PathOfDawn.SmokeTests.GospelNativityAudioSmokeTests.ExactNarrationSourcesRejectChangedTextStaleLoadsAndMutedOrDisabledPlayback",
+      "PathOfDawn.SmokeTests.GospelNativityAudioSmokeTests.NewBirthArrangementAndSilentOpeningCuesDuckOnlyForActualNarration",
+      "PathOfDawn.SmokeTests.GospelNativityFiniteRenderingTests.CedarSourceAndRawHdrRemainFiniteBeforeThePostGuardAtMaryAndJordan",
+      "PathOfDawn.SmokeTests.GospelNativityMovementAudioSmokeTests.ChapterVoicesPhysicalCuesAndPreferenceMuteHaveActualSources",
+      "PathOfDawn.SmokeTests.GospelNativityStorySmokeTests.RealPreviousLateralSaveForksWithoutTouchingItsOriginalBytes",
+      "PathOfDawn.SmokeTests.GospelNprPolishSmokeTests.ActualMaryDialogueKeepsBothWorldActorsVisibleAndPhysicalSavesStable",
+      "PathOfDawn.SmokeTests.GospelNprSmokeTests.AllTwentyThreeEventsAndNineteenPassagesSurviveActualNprTravelAndReload",
+      "PathOfDawn.SmokeTests.GospelNprSmokeTests.CameraRelativeTouchMovementDashAndJumpKeepTheSavedTravelerPhysical",
+      "PathOfDawn.SmokeTests.GospelNprSmokeTests.JosephAndAmbientPeopleRemainRealHumanoidsAcrossDialogueAndReload",
+      "PathOfDawn.SmokeTests.GospelNprSmokeTests.PerspectiveOrbitAndMarkedSceneryOcclusionKeepPhysicalPose",
+      "PathOfDawn.SmokeTests.GospelNprSmokeTests.SpatialWorldAndBothChaptersUseThreeDimensionalImportedScenery",
+      "PathOfDawn.SmokeTests.GospelScriptureReadingSmokeTests.BlankLeavesHideAllFutureMetadataAndPageTurnsKeepTheDiscoveredCursor",
+      "PathOfDawn.SmokeTests.GospelScriptureReadingSmokeTests.DialogueShowsTheWordsAndSpeakerWithoutPerLineEditorialMetadata",
+      "PathOfDawn.SmokeTests.GospelScriptureReadingSmokeTests.EveryDiscoveredPassageFlowsAcrossTwoColumnsWithoutOmittingOrDuplicatingPrintedCharacters"
+    ]
+  },
+  "webBuild": {
+    "result": "succeeded",
+    "runtimeFiles": [
+      {
+        "file": "5d54202ec74871aa3ed436759fbadce1.wasm.unityweb",
+        "sha256": "a094b7c13470e0d1602d47d3cbfa943ff8f8440fb67816a74d86d4ad4ef42261",
+        "bytes": 11364635
+      },
+      {
+        "file": "6f4a87e66cdc44a690534cf717cab451.loader.js",
+        "sha256": "d7956010fc6c26c2969fd79e96ca51ffbc82d41a9b4460c8c83addedd20b947a",
+        "bytes": 117894
+      },
+      {
+        "file": "95f24f603b066a9854599e0712ab417c.framework.js.unityweb",
+        "sha256": "d51d2063a69d88c71c7c9b4e06ffab7076007c44137cce31225368eb078ad640",
+        "bytes": 79919
+      },
+      {
+        "file": "98fb3d77f77a520022c4d90201af90a3.data.unityweb",
+        "sha256": "c2a4d41be6724f0a4a230ce2bfe62eebcf902a520b9ffc2ddbeb939a3b9c3ff9",
+        "bytes": 98235787
+      }
+    ]
+  },
+  "localWebGL": {
+    "desktop": {
+      "result": "passed",
+      "screens": {
+        "title": {
+          "bytes": 715011,
+          "sha256": "e017fbf61801bd893d2a09f383f477df1b2194029b9bc5b634338ece69cfb97c"
+        },
+        "opening": {
+          "bytes": 655442,
+          "sha256": "7778e3ef959024698657f23e6683d79d45ba911907e744a4d2d902dc024599db"
+        },
+        "opening-00-mary-courtyard": {
+          "bytes": 655395,
+          "sha256": "227559b4817d59c6b5c7e63b3abe6d09b161a8a97709718ee8f4cb015a5a516a"
+        },
+        "opening-01-gabriel": {
+          "bytes": 686016,
+          "sha256": "184bc193f11128aec4ea921840a2c8b12f651e4b9f4a51ea30f0c43ee2535960"
+        },
+        "opening-02-mary": {
+          "bytes": 694799,
+          "sha256": "98a812f37834088a594e34a8ca4956d21003513606d134a81eff106a9667fc35"
+        },
+        "opening-04-joseph": {
+          "bytes": 577246,
+          "sha256": "ee83162af8a318e14b04d1e93625ab9bced1316aee54f4f391b619fdb3fa595d"
+        },
+        "opening-05-workshop": {
+          "bytes": 637375,
+          "sha256": "9663c7b0bb3d3469f9c5028350c9f9366684f01a9ee440b1c2b77611bd45539d"
+        },
+        "child-chapter": {
+          "bytes": 807657,
+          "sha256": "795e1a78cf3ab8bff940ecc99681dd970c8e54ff03e01abdd4f48fe122cc39bc"
+        },
+        "field": {
+          "bytes": 887708,
+          "sha256": "289e6a87f6a83474151b06913e50ed90b277f7950a12f57193eb6f9bc87de0f1"
+        },
+        "walk-1": {
+          "bytes": 894804,
+          "sha256": "b2a01e1a3ee153d5766b18f1cbf0b79af7f242cb6983a378637ce4c7d7abf76e"
+        },
+        "walk-2": {
+          "bytes": 888816,
+          "sha256": "b8a9d3096c2bebfd2ab349905e5307627ca2dd3c8cf3737e61ae9d11b648e243"
+        },
+        "walk-3": {
+          "bytes": 857102,
+          "sha256": "3469ff6438d915e6ec79dcc0ab7ef62390ccf853def23db90fd972a207acaeae"
+        },
+        "joseph-dialogue": {
+          "bytes": 767430,
+          "sha256": "32144740bbc08a02e02a5369b04b58c1e70e2a705e10e10a36fdc37bccaed71c"
+        },
+        "scripture-book": {
+          "bytes": 712266,
+          "sha256": "53a6f13e9f8972b862345c05c4e3e196492daaaf0556563ef85fe18510357b28"
+        },
+        "dialogue-return": {
+          "bytes": 765908,
+          "sha256": "2acf788b26364a3c1a675561ad713a9d974755d2a10df16dc89c26ece8e86a4f"
+        },
+        "continued-dialogue": {
+          "bytes": 731301,
+          "sha256": "0e3a26a7bfc84b94ae47c030f71257517835c6d3a3942a686561e8db8072cbb4"
+        }
+      }
+    },
+    "mobile": {
+      "result": "passed",
+      "screens": {
+        "title": {
+          "bytes": 387470,
+          "sha256": "c3c9c2da90db4f421185df58adfd04752d07a1994fb65f5de85f44ab3f0fb0fe"
+        },
+        "opening": {
+          "bytes": 354179,
+          "sha256": "92fea6ed56af6249b269d3c26621533ad1654e2a7e07c53d026264fa8a5dd245"
+        },
+        "opening-00-mary-courtyard": {
+          "bytes": 354133,
+          "sha256": "4fd10270bbcf361d0276cdc8eddb2bc2df4aa87675dcf364e67fd1ee523e66d9"
+        },
+        "opening-01-gabriel": {
+          "bytes": 376641,
+          "sha256": "9880a0c2968e9d8ff2a7e0211dee3c9965d94d5ab6ea72c347d27f8d19c9906b"
+        },
+        "opening-02-mary": {
+          "bytes": 388140,
+          "sha256": "b137d321002b555b7d7d315c52317019f5f07afd9febe7651e0fb94ea223a8df"
+        },
+        "opening-04-joseph": {
+          "bytes": 321483,
+          "sha256": "490aefdba3d0149e470e4626727c3fbcd189ccc8bebbb46858f669296c657b66"
+        },
+        "opening-05-workshop": {
+          "bytes": 355822,
+          "sha256": "9ce5fca91720902dd05b4ab55a9161371f78361e203cb728d868530c280463af"
+        },
+        "child-chapter": {
+          "bytes": 430432,
+          "sha256": "9a06dd818b25ff774362950165ad75381c4908bef1657887c7da2eafec8bbf1b"
+        },
+        "field": {
+          "bytes": 466589,
+          "sha256": "ff631e730d6f7fd656a649296772f894007a18dda8712bfb436f733dd69562e2"
+        },
+        "walk-1": {
+          "bytes": 470785,
+          "sha256": "8d4372881b48f57ec07b1cc00c09628ef630cfa658d379430fe1c104d7ab7704"
+        },
+        "walk-2": {
+          "bytes": 452213,
+          "sha256": "dbd41a64222c71643671f41272830cefbb7009b90b7a09531f8d41da577d460f"
+        },
+        "joseph-dialogue": {
+          "bytes": 401559,
+          "sha256": "a5a4c8fe624931c4e907c34be27770ba0a4f105a9bb2e7401d63882951049600"
+        },
+        "scripture-book": {
+          "bytes": 388032,
+          "sha256": "7e9c0afbbdeebb77445927a103b988867d3b2a61bf75c164bb0a399f4c33c381"
+        },
+        "dialogue-return": {
+          "bytes": 429272,
+          "sha256": "59051733bd58895c2d68488b36ced4559d04dfabd41a5dd8f1fbde22c895fcc0"
+        },
+        "continued-dialogue": {
+          "bytes": 416966,
+          "sha256": "828103e5e0e510e1d187d35f263554d958b2b70a44fcf21bbce23dbcd1a20b7d"
+        }
+      }
+    }
+  },
+  "openingAndPortraitCameraRegressions": {
+    "passed": 2,
+    "failed": 0,
+    "tests": [
+      "PathOfDawn.SmokeTests.GospelEncounterSmokeTests.NazarethOpeningFramesMaryListeningAndSpeakingAcrossBookReturn",
+      "PathOfDawn.SmokeTests.GospelNprSmokeTests.AdultReplyToJohnUsesTheVisibleSpeakerAndDefaultDaylight"
+    ],
+    "resultXmlSha256": "88a37960d45bc81afe18cc263fd796932787faa8c042fc61415150b80ecbe90a"
+  }
+}

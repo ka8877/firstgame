@@ -7,6 +7,8 @@ Shader "FirstGame/Pilgrimage/NazarethSurface"
         [Normal] _BumpMap("Surface relief", 2D) = "bump" {}
         _BumpScale("Relief strength", Range(0,1)) = 0
         _Smoothness("Smoothness", Range(0,1)) = 0.1
+        _MineralWash("Lime finish", Range(0,1)) = 0
+        _ExposedFoot("Exposed plaster foot", Range(0,1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
     }
 
@@ -19,6 +21,8 @@ Shader "FirstGame/Pilgrimage/NazarethSurface"
         float4 _BaseColor;
         float _BumpScale;
         float _Smoothness;
+        float _MineralWash;
+        float _ExposedFoot;
         float _Cull;
     CBUFFER_END
 
@@ -115,14 +119,23 @@ Shader "FirstGame/Pilgrimage/NazarethSurface"
                 float3 u = !horizontal && axes.x >= axes.z ? float3(0,0,1) : float3(1,0,0);
                 float3 v = horizontal ? float3(0,0,1) : float3(0,1,0);
                 float2 uv = float2(dot(input.positionWS, u), dot(input.positionWS, v)) * 0.48;
-                float3 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, TRANSFORM_TEX(uv, _BaseMap)).rgb * _BaseColor.rgb;
+                float3 stone = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, TRANSFORM_TEX(uv, _BaseMap)).rgb;
+                float luminance = dot(stone, float3(.2126, .7152, .0722));
+                // Lime fills cavities. Its edge near the floor breaks along the
+                // photographed aggregate and leaves crumbs of exposed substrate.
+                float brokenEdge = input.positionWS.y + .56 * luminance
+                    + .055 * sin(input.positionWS.x * 2.7) + .035 * sin(input.positionWS.x * 9.1);
+                float wash = _MineralWash * lerp(1., smoothstep(.24, .54, brokenEdge), _ExposedFoot);
+                float coat = .44 + .24 * sqrt(saturate(luminance));
+                float3 albedo = lerp(stone, coat * float3(1.05, 1., .90), wash) * _BaseColor.rgb;
                 #if defined(_NORMALMAP)
                     float3 tangent = SurfaceDirection(u - normal * dot(normal, u), u);
                     float3 bitangent = SurfaceDirection(cross(normal, tangent), v);
                     bitangent *= dot(bitangent, v) < 0 ? -1 : 1;
                     float3 relief = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap,
                         TRANSFORM_TEX(uv, _BumpMap)), saturate(_BumpScale));
-                    normal = SurfaceDirection(normal * relief.z + tangent * relief.x + bitangent * relief.y, normal);
+                    normal = SurfaceDirection(normal * relief.z + (tangent * relief.x + bitangent * relief.y)
+                        * (1. - .62 * wash), normal);
                 #endif
 
                 #if defined(_MAIN_LIGHT_SHADOWS_SCREEN)
@@ -133,7 +146,10 @@ Shader "FirstGame/Pilgrimage/NazarethSurface"
                 float shadow = sun.shadowAttenuation >= 0 && sun.shadowAttenuation <= 1 ? sun.shadowAttenuation : 1;
                 float diffuse = saturate(dot(normal, sun.direction)) * shadow;
                 float up = saturate(normal.y * 0.5 + 0.5);
-                float3 fill = lerp(float3(.36,.32,.27), float3(.43,.49,.56), up);
+                // The lit facades and canopies share the street's ambient sky.
+                // Keep a little warm ground bounce underneath lintels and eaves.
+                float3 bounce = lerp(float3(.29,.23,.17), float3(.40,.48,.57), up);
+                float3 fill = lerp(bounce, clamp(SampleSH(normal), .10, .78), .62);
                 float3 view = SurfaceDirection(GetWorldSpaceViewDir(input.positionWS), normal);
                 float3 halfway = SurfaceDirection(sun.direction + view, normal);
                 float specular = pow(saturate(dot(normal, halfway)), 24) * _Smoothness * diffuse * .14;

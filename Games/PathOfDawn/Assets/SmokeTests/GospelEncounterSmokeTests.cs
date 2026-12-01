@@ -143,6 +143,79 @@ namespace PathOfDawn.SmokeTests
             Assert.That(App.SceneCamera.WorldToViewportPoint(person.bounds.center).z, Is.GreaterThan(0));
         }
 
+        [UnityTest] public IEnumerator NazarethOpeningFramesMaryListeningAndSpeakingAcrossBookReturn()
+        {
+            yield return new WaitForSecondsRealtime(3.6f);
+            var title = App.GetComponentInChildren<GospelTitlePortrait>();
+            Assert.That(title, Is.Not.Null);
+            var adult = title.GetComponentInChildren<GospelNprCharacterView>();
+            Assert.That(adult, Is.Not.Null);
+            Assert.That(adult.ModelIdentity, Is.EqualTo("JesusAdult"));
+            Assert.That(title.GetComponentInChildren<GospelPilgrimageMotor>(), Is.Null,
+                "The title performer must not replace the traveler's physical motor.");
+            yield return Shot("nazareth-title-adult");
+            yield return StartOpening();
+            Assert.That(App.GetComponentInChildren<GospelTitlePortrait>(), Is.Null,
+                "Starting the story releases the title camera and its actor.");
+            var stage = App.OpeningStage;
+            var camera = App.SceneCamera;
+            var mary = stage.ModelFor("mary");
+            Assert.That(mary, Is.Not.Null);
+            Assert.That(stage.CurrentSet, Is.EqualTo("nazareth"));
+            yield return new WaitForSecondsRealtime(3.6f);
+            yield return Shot("nazareth-opening-00-courtyard");
+
+            yield return Click("이야기 계속");
+            Assert.That(App.Chronicle.CurrentStoryBeat.Speaker, Is.EqualTo("가브리엘"));
+            var cutStart = camera.transform.position;
+            yield return new WaitForSecondsRealtime(3.6f);
+            Assert.That(Vector3.Distance(cutStart, camera.transform.position), Is.GreaterThan(.005f),
+                "The listener shot advances after the cut while the story stays on Gabriel's line.");
+            var listenerDistance = Vector3.Distance(camera.transform.position, mary.Head.position);
+            yield return Shot("nazareth-opening-01-gabriel");
+
+            yield return Click("이야기 계속");
+            Assert.That(App.Chronicle.CurrentStoryBeat.Speaker, Is.EqualTo("마리아"));
+            yield return new WaitForSecondsRealtime(3.6f);
+            var eyeBones = mary.SkinnedRenderers.SelectMany(r => r.bones)
+                .Where(b => b != null && (b.name == "Gaze L" || b.name == "Gaze R")).Distinct().ToArray();
+            Assert.That(eyeBones.Length, Is.EqualTo(2), "Both corneas must be bound to the speaking model.");
+            foreach (var eye in eyeBones)
+                Assert.That(Quaternion.Angle(Quaternion.identity, eye.localRotation), Is.GreaterThan(.2f),
+                    "The speaking performer looks towards her scene partner.");
+            var speakerDistance = Vector3.Distance(camera.transform.position, mary.Head.position);
+            Assert.That(speakerDistance, Is.LessThan(listenerDistance * .9f),
+                "Mary's answer moves from the listener frame into her speaking close-up.");
+            var head = camera.WorldToViewportPoint(mary.Head.position);
+            Assert.That(head.z, Is.GreaterThan(camera.nearClipPlane));
+            Assert.That(head.x, Is.InRange(.12f, .88f));
+            Assert.That(head.y, Is.InRange(.40f, .93f), "Mary's face must remain above the dialogue panel.");
+            yield return Shot("nazareth-opening-02-mary");
+            yield return Shot("nazareth-opening-02-mary-mobile", 844, 390);
+
+            string beat = App.Chronicle.StoryVoiceKey;
+            var frame = camera.transform.position;
+            float fov = camera.fieldOfView;
+            App.ShowBible(); yield return null;
+            Assert.That(App.Ui.CurrentView, Is.EqualTo("bible"));
+            yield return Click("여정으로");
+            Assert.That(App.Chronicle.StoryVoiceKey, Is.EqualTo(beat));
+            yield return new WaitForSecondsRealtime(3.6f);
+            Assert.That(Vector3.Distance(frame, camera.transform.position), Is.LessThan(.10f));
+            Assert.That(camera.fieldOfView, Is.EqualTo(fov).Within(.1f));
+            Assert.That(stage.ModelFor("mary"), Is.SameAs(mary));
+
+            yield return Click("이야기 계속");
+            yield return Click("이야기 계속");
+            yield return new WaitForSecondsRealtime(3.6f);
+            yield return Shot("nazareth-opening-04-joseph");
+            yield return Click("이야기 계속");
+            yield return new WaitForSecondsRealtime(3.6f);
+            Assert.That(stage.CurrentSet, Is.EqualTo("workshop"));
+            Assert.That(stage.ModelFor("joseph"), Is.Not.Null);
+            yield return Shot("nazareth-opening-05-workshop");
+        }
+
         [UnityTest] public IEnumerator IllustratedBirthStillRetainsItsVoicedLineAcrossTheBible()
         {
             yield return StartOpening();

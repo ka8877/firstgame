@@ -75,6 +75,174 @@ public static class GospelSculptedCastBaker
         return parts;
     }
 
+    // Refit the adult in the portrait's original eye-centred, metre-scale space.
+    // Skin, lids, teeth and the two corneas share the same continuous facial field:
+    // expressions and eye contact still use their corresponding anatomical surfaces.
+    static Vector3 AdultPortraitPoint(Vector3 p, bool groom)
+    {
+        float x = Mathf.Abs(p.x), y = p.y, z = p.z;
+        float Smooth(float lo, float hi, float t) =>
+            Mathf.SmoothStep(0, 1, Mathf.InverseLerp(lo, hi, t));
+        float Bell(float t, float center, float radius)
+        {
+            float d = (t - center) / radius;
+            return Mathf.Exp(-d * d);
+        }
+
+        // Anchor the underside of the throat at the garment, blend across the
+        // nape, and keep the frontal mandible on the same scale as the cranium.
+        float face = Smooth(-.093f, -.025f, z);
+        float free = groom ? 1 : Smooth(-.185f, Mathf.Lerp(-.108f, -.147f, face), y);
+        var q = new Vector3(p.x * .846f, y * .758f - .021f, -.047f + (z + .047f) * .839f);
+        q.y -= .0054f * Smooth(.019f, .134f, y);
+        q.y += .0024f * (1 - Smooth(-.135f, -.079f, y));
+        if (groom)
+        {
+            float side = Smooth(.068f, .136f, x);
+            float ends = 1 - Smooth(-.108f, .019f, y);
+            // Lift some weight from the temple and turn the hanging ends toward
+            // the neck. Keep loose, parted locks around the cheekbones.
+            q.x *= 1 - side * (.104f + .070f * ends);
+            q.y += .008f * ends * (.6f + .4f * Mathf.Sin(28 * p.x + 20 * z));
+            float top = Smooth(.034f, .100f, y);
+            q.x += .0034f * top * Smooth(-.13f, .008f, z);
+            q.z -= .006f * side * ends;
+        }
+        else
+        {
+            // Close the medial brow's frown and lift the malar plane, retaining
+            // a broad nasal root, clean sidewalls and a defined adult jaw angle.
+            float front = Smooth(-.030f, .010f, z);
+            float orbit = Bell(x, .031f, .029f) * Bell(y, .002f, .024f) * front;
+            q.x += Mathf.Sign(p.x) * .0028f * orbit;
+            q.y += .0019f * Bell(x,.019f,.015f) * Bell(y,.014f,.008f) * front;
+            float cheek = Bell(x,.051f,.022f) * Bell(y,-.040f,.023f) * front;
+            q.z += .0049f * cheek;
+            q.y += .0018f * cheek;
+            float jaw = Bell(y,-.101f,.033f) * Smooth(.033f,.068f,x) * Smooth(-.091f,-.023f,z);
+            q.x += Mathf.Sign(p.x) * .0036f * jaw;
+            float chin = Bell(x,0,.035f) * Bell(y,-.119f,.024f) * front;
+            q.z += .0042f * chin;
+            q.y -= .0021f * chin;
+            float nose = Bell(x,0,.012f) * Bell(y,-.029f,.026f) * front;
+            q.z += .0022f * nose;
+            float alar = Bell(x,.018f,.009f) * Bell(y,-.052f,.013f) * front;
+            q.x -= Mathf.Sign(p.x) * .0016f * alar;
+            float corner = Bell(x,.027f,.011f) * Bell(y,-.087f,.010f) * front;
+            q.y += .0013f * corner;
+            q.z -= .0011f * corner;
+        }
+        return Vector3.Lerp(p, q, free);
+    }
+
+    // Each adult has different cranial proportions; a child keeps the original
+    // larger juvenile cranium. The veil fitter uses these same eye-centred scales.
+    internal static Vector3 PortraitScale(string id)
+    {
+        switch (id)
+        {
+            case "JesusAdult": return new Vector3(.846f, .758f, .839f);
+            case "Mary": return new Vector3(.890f, .814f, .891f);
+            case "Joseph": return new Vector3(.889f, .795f, .863f);
+            case "Teacher": return new Vector3(.869f, .788f, .856f);
+            default: return Vector3.one;
+        }
+    }
+
+    static Vector3 PortraitPoint(Vector3 p, bool groom, string id)
+    {
+        if (id == "JesusAdult") return AdultPortraitPoint(p, groom);
+        var scale = PortraitScale(id);
+        float drop = id == "Mary" ? .012f : id == "Teacher" ? .015f : .016f;
+        float front = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.093f, -.025f, p.z));
+        float free = groom ? 1 : Mathf.SmoothStep(0, 1,
+            Mathf.InverseLerp(-.185f, Mathf.Lerp(-.108f, -.147f, front), p.y));
+        var pivot = new Vector3(0, 0, -.047f);
+        Vector3 fitted = pivot + Vector3.Scale(p - pivot, scale) - Vector3.up * drop;
+        return Vector3.Lerp(p, fitted, free);
+    }
+
+    static void RefitPortrait(Part[] parts, string[] poses, Mesh mesh, string id)
+    {
+        const float step = .00018f;
+        var frames = poses.Select(_ => new Vector3[mesh.vertexCount]).ToArray();
+        int offset = 0;
+        foreach (var part in parts)
+        {
+            bool groom = part.name == "hair" || part.name == "wisps" || part.name == "crown";
+            var rest = part.vertices;
+            var shaped = new Vector3[rest.Length];
+            for (int i = 0; i < rest.Length; ++i)
+            {
+                var p = rest[i];
+                shaped[i] = PortraitPoint(p, groom, id);
+                Vector3 Axis(Vector3 a) => (PortraitPoint(p + a * step, groom, id) -
+                                             PortraitPoint(p - a * step, groom, id)) / (2 * step);
+                Vector3 dx = Axis(Vector3.right), dy = Axis(Vector3.up), dz = Axis(Vector3.forward);
+                var n = part.normals[i];
+                part.normals[i] = (n.x * Vector3.Cross(dy,dz) + n.y * Vector3.Cross(dz,dx) +
+                                   n.z * Vector3.Cross(dx,dy)).normalized;
+            }
+            for (int i = 0; i < poses.Length; ++i)
+                foreach (var d in part.poses[i])
+                    frames[i][offset + d.vertex] =
+                        PortraitPoint(rest[d.vertex] + d.delta, groom, id) - shaped[d.vertex];
+            part.vertices = shaped;
+            offset += rest.Length;
+        }
+        mesh.ClearBlendShapes();
+        for (int i = 0; i < poses.Length; ++i)
+            mesh.AddBlendShapeFrame(poses[i], 100, frames[i], null, null);
+    }
+
+    internal static void RestoreFittingGeometry(Mesh mesh, string file, string id)
+    {
+        // Always start at the archived rest geometry. Every fit (including
+        // a repeat after adjusting a collar) must give the same silhouette.
+        var parts = Read(file, out var poseNames);
+        if (parts.Sum(part => part.vertices.Length) != mesh.vertexCount)
+            throw new InvalidDataException("Portrait rest topology changed for " + id);
+        foreach (var part in parts)
+        {
+            if (part.name == "wisps")
+            {
+                foreach (int i in Enumerable.Range(0, part.vertices.Length))
+                {
+                    var v = part.vertices[i];
+                    // Short flyaways follow the temple. Draw any sparse cards
+                    // lying across bare central forehead back beneath the hair.
+                    float fringe = (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.052f, .078f, Mathf.Abs(v.x)))) *
+                        Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.040f, .009f, v.z)) *
+                        (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.032f, .070f, v.y)));
+                    v.z -= .034f * fringe;
+                    part.vertices[i] = v;
+                }
+            }
+            if (part.name != "hair" || (id != "Mary" && id != "JesusAdult")) continue;
+            for (int i = 0; i < part.vertices.Length; ++i)
+            {
+                var v = part.vertices[i];
+                // The donor back hair originally falls over half a metre in a
+                // single flat sheet. Dress those same locks in a short layered
+                // cut that turns under the nape and rests clear of the mantle.
+                float length = Mathf.Max(0, -.025f - v.y);
+                float curl = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.015f, .23f, length));
+                float rootAngle = Mathf.Atan2(v.x, v.z + .084f);
+                v.y += length - length / (1 + length / (id == "Mary" ? .139f : .192f));
+                v.y += curl * (.010f * Mathf.Sin(7 * rootAngle) + .006f * Mathf.Sin(13 * rootAngle + .8f));
+                float wave = Mathf.Sin(8 * rootAngle + 30 * length) + .46f * Mathf.Sin(13 * rootAngle - 19 * length);
+                float radius = 1 - .22f * curl + .045f * wave * curl;
+                v.x *= radius;
+                v.z = -.085f + (v.z + .085f) * (radius - .14f * curl);
+                part.vertices[i] = v;
+            }
+        }
+        if (id != "JesusChild") RefitPortrait(parts, poseNames, mesh, id);
+        mesh.vertices = parts.SelectMany(part => part.vertices).ToArray();
+        mesh.normals = parts.SelectMany(part => part.normals).ToArray();
+        mesh.RecalculateBounds();
+    }
+
     static Texture2D Texture(string file, bool color, bool cutout)
     {
         var importer = (TextureImporter)AssetImporter.GetAtPath(Art + file);

@@ -11,7 +11,7 @@ namespace PathOfDawn.Presentation
     /// Motor/People keep every physical position. These models are never NPCs.
     /// </summary>
     [DefaultExecutionOrder(110)]
-    public sealed class GospelNprOpeningStage : MonoBehaviour
+    public sealed partial class GospelNprOpeningStage : MonoBehaviour
     {
         const string VillageArt = "Art/GalileeAtelier/";
         const string ArtPrefix = "Art/GospelStorybook/";
@@ -92,7 +92,7 @@ namespace PathOfDawn.Presentation
                 CurrentSet = key;
                 PlaceModels(key, story);
                 SetLight(key, story);
-                Frame(key, GospelPilgrimageUi.ModelSpeakerIdentity(story.CurrentStoryBeat));
+                Frame(key, story);
                 LoadError = "";
                 return true;
             }
@@ -116,10 +116,11 @@ namespace PathOfDawn.Presentation
         public void Hide()
         {
             foreach (var view in models.Values)
-                if (view != null) { view.SetSpeaking(false); view.SetPortraitVisible(false); }
+                if (view != null) { view.SetSpeaking(false); view.SetEyeline(null); view.SetPortraitVisible(false); }
             if (content != null) content.gameObject.SetActive(false);
             if (!IsVisible) return;
             IsVisible = false;
+            framedBeat = null;
             CurrentSet = "";
             if (travelerVisual != null) travelerVisual.SetActive(savedTravelerActive);
             if (cameraView != null)
@@ -145,7 +146,7 @@ namespace PathOfDawn.Presentation
             environment.Initialize();
             plaster = Mat("Opening warm lime plaster", new Color(.87f, .82f, .70f));
             stone = Mat("Opening pale limestone", new Color(.77f, .73f, .63f));
-            timber = Mat("Opening cedar", new Color(.29f, .20f, .13f));
+            timber = Mat("Opening cedar", new Color(.86f, .77f, .65f));
             linen = Mat("Opening undyed woven linen", new Color(.90f, .87f, .76f));
             blue = Mat("Opening indigo linen", new Color(.20f, .34f, .44f));
             earth = Mat("Opening warm earth", new Color(.62f, .56f, .40f));
@@ -230,11 +231,16 @@ namespace PathOfDawn.Presentation
             else
             {
                 bool stable = key == "stable";
-                RoomRearWall(root);
-                DressRoom(root, key);
+                bool courtyard = IsCourtyardHouse(key);
+                if (courtyard) CourtyardHouse(root, key);
+                else
+                {
+                    RoomRearWall(root);
+                    DressRoom(root, key);
+                    Scenery("Arch_Round", root, new Vector3(2.45f, 0, -2.45f), 2.8f);
+                }
                 Box(root, "Open room left return", new Vector3(-4.1f, 1.55f, -.3f), new Vector3(.32f, 3.1f, 5.1f), plaster);
                 Box(root, "Low side wall", new Vector3(4.1f, .55f, -.3f), new Vector3(.32f, 1.1f, 5.1f), plaster);
-                Scenery("Arch_Round", root, new Vector3(2.45f, 0, -2.45f), 2.8f);
                 for (int i = 0; i < 5; i++)
                     Box(root, "Exposed cedar ceiling beam", new Vector3(-3.7f + i * 1.85f, 3.05f, -.15f), new Vector3(.18f, .19f, 5.2f), timber);
                 Box(root, "Linen rug", new Vector3(-.15f, .045f, .25f), new Vector3(3.4f, .025f, 2.25f), stable ? linen : tapestry);
@@ -244,7 +250,7 @@ namespace PathOfDawn.Presentation
                 Jar(root, new Vector3(2.6f, 0, -.3f), .35f, .65f);
                 Jar(root, new Vector3(2.05f, 0, -.56f), .24f, .45f);
                 if (stable) Manger(root);
-                if (stable || key == "workshop")
+                if (stable)
                 {
                     var glow = Node("Interior warm oil-light fill", root);
                     glow.localPosition = new Vector3(-1.4f, 1.55f, .7f);
@@ -387,9 +393,11 @@ namespace PathOfDawn.Presentation
 
         void PlaceModels(string key, GospelChronicle story)
         {
-            foreach (var model in models.Values) { model.gameObject.SetActive(false); model.SetSpeaking(false); }
-            bool silent = key == "silent-village";
-            if (silent) return;
+            if (key == "silent-village")
+            {
+                foreach (var model in models.Values) model.gameObject.SetActive(false);
+                return;
+            }
             bool mary = key != "workshop" && key != "hillside";
             bool joseph = key != "nazareth" && key != "hill-house" && key != "hillside";
             bool teacher = key == "hillside" || key == "magi-house" || key == "temple" && story.CurrentQuest.Id == "birth-simeon-peace";
@@ -397,43 +405,35 @@ namespace PathOfDawn.Presentation
             Place("mary", mary, new Vector3(-.62f, feet, .15f), 12);
             Place("joseph", joseph, new Vector3(.72f, feet, -.20f), 346);
             Place("teacher", teacher, new Vector3(key == "hillside" ? -.15f : 1.90f, feet, key == "hillside" ? 0 : -.55f), 338);
+            var maryView = models["mary"];
+            var josephView = models["joseph"];
+            var teacherView = models["teacher"];
+            bool message = story.CurrentStoryBeat.Speaker == "가브리엘" || story.CurrentStoryBeat.Speaker == "주의 사자";
+            if (mary)
+            {
+                float gazeX = key == "nazareth" ? .24f : .50f;
+                Vector3 offscreen = content.TransformPoint(new Vector3(gazeX, message || key == "nazareth" ? 1.68f : 1.50f, 1.98f));
+                maryView.SetEyeline(joseph && josephView.Head != null ? josephView.EyePosition : offscreen);
+            }
+            if (joseph)
+            {
+                Vector3 offscreen = content.TransformPoint(message ? new Vector3(-.4f, 1.84f, 2) : new Vector3(.15f, 1.08f, .85f));
+                josephView.SetEyeline(mary && maryView.Head != null ? maryView.EyePosition : offscreen);
+            }
+            if (teacher)
+                teacherView.SetEyeline(mary && maryView.Head != null ? maryView.EyePosition
+                    : content.TransformPoint(new Vector3(-.8f, 1.8f, 2.6f)));
         }
 
         void Place(string key, bool visible, Vector3 localFoot, float yaw)
         {
             var view = models[key];
             view.transform.localPosition = localFoot;
-            view.gameObject.SetActive(visible);
+            if (!visible) view.SetEyeline(null);
+            // Preserve the performer's current animation across consecutive lines.
+            if (view.gameObject.activeSelf != visible) view.gameObject.SetActive(visible);
             view.SetMotion(Vector3.zero, true, yaw);
             if (visible) view.Tick(0);
-        }
-
-        void Frame(string key, string speaker)
-        {
-            bool wide = key == "road" || key == "hillside" || key == "temple" || key == "silent-village";
-            bool stable = key == "stable";
-            Vector3 look = new Vector3(0, stable ? .86f : wide ? 1.10f : 1.25f, 0);
-            // Single-person rooms stay on their actual performer, including
-            // narration turns. Family rooms retain the existing speaker bias.
-            if (key == "nazareth" || key == "hill-house") look.x = -.50f;
-            else if (key == "workshop") look.x = .58f;
-            else if (speaker == "mary") look.x = -.30f;
-            else if (speaker == "joseph") look.x = .28f;
-            else if (speaker == "teacher") look.x = key == "hillside" ? -.12f : .8f;
-            float distance = wide ? 5.4f : stable ? 4.0f : 3.25f;
-            Vector3 eye = look + new Vector3(.28f, .65f, distance);
-            cameraView.fieldOfView = 44;
-            if (speaker != null && models.TryGetValue(speaker, out var performer) && performer.gameObject.activeSelf && performer.Head != null)
-            {
-                // Cut to the actual speaking face. Keep establishing views for the narrated beats.
-                look = content.InverseTransformPoint(performer.Head.position) + Vector3.up * .025f;
-                look.y -= .17f;
-                eye = look + new Vector3(speaker == "joseph" ? -.24f : .24f, .09f, 1.37f);
-                cameraView.fieldOfView = 40;
-            }
-            cameraView.farClipPlane = 90;
-            cameraView.transform.position = content.TransformPoint(eye);
-            cameraView.transform.LookAt(content.TransformPoint(look), Vector3.up);
         }
 
         void SetLight(string key, GospelChronicle story)
@@ -480,6 +480,7 @@ namespace PathOfDawn.Presentation
             if (!IsVisible) return;
             float dt = Mathf.Min(Time.deltaTime, Time.maximumDeltaTime);
             foreach (var view in models.Values) if (view != null && view.isActiveAndEnabled) view.Tick(dt);
+            AdvanceOpeningShot(Time.unscaledDeltaTime);
         }
 
         void Terrain(Transform root, Material material)
@@ -605,6 +606,7 @@ namespace PathOfDawn.Presentation
         void OnDestroy()
         {
             Hide();
+            if (leafSkin != null) Destroy(leafSkin);
             foreach (var material in materials) if (material != null) Destroy(material);
             foreach (var mesh in meshes) if (mesh != null) Destroy(mesh);
         }

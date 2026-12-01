@@ -163,7 +163,11 @@ Shader "FirstGame/GospelNpr/Ground"
                 half3 shadowTint=lerp(_ShadowColor.rgb,half3(1,1,1),shadow);
                 half3 ambient=SampleSH(normal);
                 half3 illumination=ambient*.48+sun.color*(.30+.34*facing);
-                half3 color=albedo*illumination*shadowTint;
+                half3 openSky=max(ambient,half3(.10,.12,.15))*.66;
+                half3 sunlit=sun.color*saturate(dot(normal,sun.direction))*.84;
+                half3 villageLight=openSky + sunlit*(.12+.88*shadow);
+                half village=saturate((_LandscapeDetail-.60)*2.5);
+                half3 color=albedo*lerp(illumination*shadowTint,villageLight,village);
                 return half4(MixFog(max(color,0),input.fog),1);
             }
             ENDHLSL

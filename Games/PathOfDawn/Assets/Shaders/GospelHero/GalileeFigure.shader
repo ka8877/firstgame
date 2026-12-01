@@ -25,9 +25,11 @@ Shader "FirstGame/Galilee/Fitted figure"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "GalileeCastLighting.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_AnatomyMap); SAMPLER(sampler_AnatomyMap);
             TEXTURE2D(_HideMap); SAMPLER(sampler_HideMap);
@@ -59,6 +61,35 @@ Shader "FirstGame/Galilee/Fitted figure"
                 half fog : TEXCOORD6;
                 half4 surface : COLOR;
             };
+            half3 CostumeLight(half3 dye, half3 normal, half3 warp, half3 view,
+                half skin, half leather, half metal, half textile, Light light)
+            {
+                half3 halfway = SafeNormalize(view + light.direction);
+                half nl = dot(normal, light.direction);
+                half nh = saturate(dot(normal, halfway));
+                half wrap = saturate((nl + .21h) / 1.21h);
+                half visibility = saturate(light.shadowAttenuation);
+                half skinLobe = .025h * pow(nh,22.h) + .024h * pow(nh,78.h);
+                if (skin >= .999h)
+                    return CastIlluminance(light) * (.91h * dye * CastSkinDiffuse(nl) * lerp(.19h,1.h,visibility)
+                        + skinLobe * visibility * saturate(nl * 3.h));
+                half3 diffuse = lerp(half3(wrap,wrap,wrap), CastSkinDiffuse(nl), skin);
+                half3 body = dye * diffuse * lerp(.19h, 1.h, visibility) * lerp(.92h, .48h, metal);
+
+                // Carded wool and linen have a broad glow across grazing folds; a turned
+                // fold loses this highlight as its warp leaves the light. Leather and
+                // the bronze clasp have their own continuous, smoother reflections.
+                half alongWarp = dot(warp, halfway);
+                half satin = 1.h - alongWarp * alongWarp;
+                half grazing = 1.h - saturate(dot(view, halfway));
+                grazing *= grazing;
+                half3 fibers = (.016h + dye * .24h) * textile * saturate(satin * satin)
+                    * (.055h + .95h * grazing) * wrap;
+                half3 specular = fibers + skin * skinLobe
+                    + leather * half3(.082h,.061h,.048h) * pow(nh, 31.h)
+                    + metal * half3(.58h,.36h,.17h) * pow(nh, 64.h);
+                return CastIlluminance(light) * (body + specular * visibility * saturate(nl * 4.h));
+            }
             Varyings Vert(Attributes input)
             {
                 Varyings o;
@@ -80,42 +111,83 @@ Shader "FirstGame/Galilee/Fitted figure"
                 half3 diffuse=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.frontBack.xy).rgb*ab.x
                     + SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.frontBack.zw).rgb*ab.y
                     + SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.profileWeights.xy).rgb*saturate(1-ab.x-ab.y);
-                if(i.surface.a>.001h)
+                float2 grainDx = ddx(i.grain), grainDy = ddy(i.grain);
+                if (i.surface.a > .001h)
                 {
-                    half3 anatomy = SAMPLE_TEXTURE2D(_AnatomyMap,sampler_AnatomyMap,i.grain).rgb;
-                    half3 hide = SAMPLE_TEXTURE2D(_HideMap,sampler_HideMap,i.grain).rgb*half3(.34h,.20h,.12h);
-                    diffuse=lerp(diffuse,lerp(anatomy,hide,leather),i.surface.a);
+                    half3 fittedSurface = SAMPLE_TEXTURE2D_GRAD(_AnatomyMap,sampler_AnatomyMap,
+                        i.grain,grainDx,grainDy).rgb;
+                    if (leather > .001h)
+                    {
+                        half3 hide = SAMPLE_TEXTURE2D_GRAD(_HideMap,sampler_HideMap,
+                            i.grain,grainDx,grainDy).rgb * half3(.34h,.20h,.12h);
+                        fittedSurface = leather >= .999h ? hide : lerp(fittedSurface,hide,leather);
+                    }
+                    // A projected side view can have no usable pigment at the edge
+                    // of a hand. Even a zero lerp coefficient propagates a NaN.
+                    if (i.surface.a >= .999h || !all(diffuse >= 0.h) || !all(diffuse <= 1.01h))
+                        diffuse = fittedSurface;
+                    else
+                        diffuse = lerp(diffuse, fittedSurface, i.surface.a);
                 }
                 half veil=step(.15h,i.surface.b)*(1.h-step(.34h,i.surface.b));
-                if(veil>.5h) {
-                    half3 thread=SAMPLE_TEXTURE2D(_VeilWeave,sampler_VeilWeave,i.grain*float2(3.8,8)).rgb;
-                    half yarn=dot(thread,half3(.24h,.57h,.19h));
-                    half3 dyedLinen=_VeilTint.rgb*(.66h+1.12h*sqrt(saturate(yarn)));
-                    diffuse=lerp(dyedLinen,diffuse*(.88h+.45h*sqrt(saturate(yarn))),.82h);
-                }
-                if(border>.5h) diffuse=SAMPLE_TEXTURE2D(_BorderMap,sampler_BorderMap,i.grain).rgb*half3(.51h,.50h,.44h);
-                diffuse*=lerp(_Color.rgb,_SkinBalance.rgb,skin);
                 half textile=saturate(1-max(skin,max(leather,metal)));
+                if (textile > .001h)
+                {
+                    float2 repeats = lerp(float2(2.6,3.2), float2(3.8,8), veil);
+                    half3 thread = SAMPLE_TEXTURE2D_GRAD(_VeilWeave,sampler_VeilWeave,i.grain*repeats,
+                        grainDx*repeats,grainDy*repeats).rgb;
+                    half yarn = dot(thread,half3(.24h,.57h,.19h));
+                    // The flax scan has measured mean .38 in linear space. Its
+                    // mipmaps average to the original dye as a figure recedes.
+                    half threadValue = clamp(2.05h * (yarn - .38h), -.15h, .16h);
+                    diffuse *= 1.h + textile * threadValue;
+                    if (veil > .5h)
+                    {
+                        // The crown and the shoulder are cut from one piece; its
+                        // distinct selvedge is sampled independently below.
+                        half3 dyedLinen = _VeilTint.rgb * (1.33h + threadValue);
+                        diffuse = lerp(dyedLinen, diffuse, .16h);
+                    }
+                }
+                if(border>.5h) diffuse=SAMPLE_TEXTURE2D_GRAD(_BorderMap,sampler_BorderMap,i.grain,grainDx,grainDy).rgb*half3(.51h,.50h,.44h);
+                diffuse*=lerp(_Color.rgb,_SkinBalance.rgb,skin);
                 half3 tangent=SafeNormalize(i.tangentWS.xyz-normal*dot(i.tangentWS.xyz,normal));
                 half3 bitangent=cross(normal,tangent)*i.tangentWS.w;
-                half3 fibre=UnpackNormalScale(SAMPLE_TEXTURE2D(_WeaveNormal,sampler_WeaveNormal,i.grain*6),.24h*textile);
-                normal=SafeNormalize(normal*fibre.z+tangent*fibre.x+bitangent*fibre.y);
-                Light light=GetMainLight(TransformWorldToShadowCoord(i.positionWS+normal*.0018));
-                half3 view=SafeNormalize(GetWorldSpaceViewDir(i.positionWS));
-                half nl=dot(normal,light.direction);
-                half wrap=saturate((nl+.22h)/1.22h);
-                half shadow=lerp(.43h,1.h,saturate(light.shadowAttenuation));
-                half3 indirect=.47h+.32h*clamp(SampleSH(normal),0.h,1.5h);
-                half3 direct=.55h*min(light.color,1.65h)*wrap*shadow;
-                half3 result=diffuse*(indirect+direct);
-                half nv=saturate(dot(normal,view));
-                half nh=saturate(dot(normal,SafeNormalize(light.direction+view)));
-                half grazing=pow(1-nv,3.h);
-                result+=diffuse*(.115h*textile*grazing+.055h*leather*grazing);
-                half gloss=lerp(16.h,42.h,max(skin,leather));
-                result+=light.color*shadow*pow(nh,gloss)*(.006h+skin*.017h+leather*.031h);
-                result+=diffuse*skin*saturate(dot(-normal,light.direction))*.09h*half3(1,.46h,.29h);
-                result+=metal*shadow*pow(nh,72.h)*half3(.37h,.29h,.16h);
+                if (veil > .5h)
+                {
+                    // U follows the length around the head; V is standing height.
+                    // Pleats release from the temples and open towards the shoulder.
+                    // Using cloth coordinates keeps the relief attached as she turns.
+                    float u = i.grain.x, v = i.grain.y;
+                    float drape = 6.28319 * (6.5 * u + .46 * v) + .62 * sin(12.56637 * u - 2.2 * v);
+                    half flank = cos(drape) + .25h * cos(2 * drape + .48);
+                    half depth = lerp(.19h, .045h, smoothstep(.82h, .98h, v));
+                    normal = SafeNormalize(normal - tangent * (flank * depth));
+                    diffuse *= 1.h - .095h * (1.h - cos(drape)) * (.5h + depth);
+                }
+                half3 broadNormal = normal;
+                // The normal map has trilinear mipmaps; retire individual fibers once
+                // a pixel covers a repeat, leaving the folds visible on distant walkers.
+                float2 weaveUV = i.grain * 6;
+                half visibleGrain = 1.h - smoothstep(.20h, .85h, max(fwidth(weaveUV.x), fwidth(weaveUV.y)));
+                if (textile > .001h)
+                {
+                    half3 fibre = UnpackNormalScale(SAMPLE_TEXTURE2D_GRAD(_WeaveNormal,sampler_WeaveNormal,weaveUV,
+                        grainDx*6,grainDy*6), .32h * textile * visibleGrain);
+                    normal = SafeNormalize(normal*fibre.z+tangent*fibre.x+bitangent*fibre.y);
+                }
+                half3 view = SafeNormalize(GetWorldSpaceViewDir(i.positionWS));
+                half3 ambient = CastAmbient(broadNormal);
+                half3 result = diffuse * ambient;
+                Light key = GetMainLight(TransformWorldToShadowCoord(i.positionWS + broadNormal * .0018));
+                result += CostumeLight(diffuse, normal, tangent, view, skin, leather, metal, textile, key);
+                #ifdef _ADDITIONAL_LIGHTS
+                    uint count = GetAdditionalLightsCount();
+                    LIGHT_LOOP_BEGIN(count)
+                        Light lamp = GetAdditionalLight(lightIndex, i.positionWS);
+                        result += CostumeLight(diffuse, normal, tangent, view, skin, leather, metal, textile, lamp);
+                    LIGHT_LOOP_END
+                #endif
                 return half4(MixFog(max(result,0),i.fog),1);
             }
             ENDHLSL
