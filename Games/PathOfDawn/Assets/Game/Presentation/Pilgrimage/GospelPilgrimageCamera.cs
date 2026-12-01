@@ -63,10 +63,14 @@ namespace PathOfDawn.Presentation
         int initialOverlapCount, initialObstacleCount;
         Transform targetHead, targetHips, targetLeftFoot, targetRightFoot;
         Transform conversationHead, conversationHips, conversationLeftFoot, conversationRightFoot;
-        GospelPilgrimageActor conversationActor;
+        GospelPilgrimageActor conversationActor, targetActor;
+        bool frameSpeakingFace;
+        float speakerFrontYaw;
         GospelPilgrimageActor[] conversationPeople;
         bool conversationReady, conversationPoseHeld, travelerSpeaking, speakingCloseup;
         float conversationHeight = 1.6f, conversationYaw, conversationPitch = 18f;
+        float? explorationFov;
+        int conversationSide;
         readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
         GospelPilgrimageMotor motor;
         SkinnedMeshRenderer[] targetRenderers;
@@ -115,6 +119,7 @@ namespace PathOfDawn.Presentation
         {
             SetObservedTarget(target);
             ConversationTarget = null;
+            conversationSide = 0;
             Snap();
         }
 
@@ -123,6 +128,7 @@ namespace PathOfDawn.Presentation
             Target = target;
             motor = Target != null ? Target.GetComponent<GospelPilgrimageMotor>() : null;
             targetRenderers = null;
+            targetActor = null;
             nextHeightSample = 0;
             targetHead = targetHips = targetLeftFoot = targetRightFoot = null;
             ResetAvoidance();
@@ -176,6 +182,7 @@ namespace PathOfDawn.Presentation
         public void SetConversationTarget(Transform partner, bool travelerIsSpeaker = false, bool namedSpeaker = false)
         {
             if (ConversationTarget == partner && travelerSpeaking == travelerIsSpeaker && speakingCloseup == namedSpeaker) return;
+            if (ConversationTarget != partner) conversationSide = 0;
             speakingCloseup = namedSpeaker;
             travelerSpeaking = travelerIsSpeaker;
             ConversationTarget = partner;
@@ -198,6 +205,7 @@ namespace PathOfDawn.Presentation
             if (View == null || Target == null) return;
             SampleActorHeight(true);
             RefreshConversation();
+            RefreshConversationLens();
             groundedHeight = Target.position.y;
             lookAhead = Vector3.zero;
             currentYaw = yaw;
@@ -319,6 +327,7 @@ namespace PathOfDawn.Presentation
             lastTargetPosition = Target.position;
             SampleActorHeight(false);
             RefreshConversation();
+            RefreshConversationLens();
             if (motor == null || motor.IsGrounded)
                 groundedHeight = Mathf.Lerp(groundedHeight, Target.position.y, 1f - Mathf.Exp(-dt * 14f));
             Vector3 travel = motor != null && InputEnabled ? motor.Velocity : Vector3.zero;
@@ -351,13 +360,31 @@ namespace PathOfDawn.Presentation
             ObserveConversationView();
         }
 
+        void RefreshConversationLens()
+        {
+            if (IsSpeakerCloseup && !explorationFov.HasValue)
+            {
+                explorationFov = View.fieldOfView;
+                View.fieldOfView = Mathf.Min(View.fieldOfView, 39f);
+            }
+            else if (!IsSpeakerCloseup && explorationFov.HasValue)
+            {
+                View.fieldOfView = explorationFov.Value;
+                explorationFov = null;
+            }
+        }
+
         float DesiredDistance()
         {
             if (!conversationReady) return zoom * (actorHeight / 1.5f);
             if (speakingCloseup)
             {
                 float stature = travelerSpeaking ? actorHeight : conversationHeight;
-                return stature * Mathf.Max(.73f, .71f / Mathf.Max(View.aspect,.4f));
+                float portrait = stature * Mathf.Max(.73f, .71f / Mathf.Max(View.aspect, .4f));
+                // At arm's length the listener would be right against a normal portrait lens.
+                // Back up just enough to keep both at comparable scale and separate their faces.
+                float gap = Vector3.ProjectOnPlane(Target.position - ConversationTarget.position, Vector3.up).magnitude;
+                return Mathf.Lerp(Mathf.Max(portrait, stature * 1.15f), portrait, Mathf.InverseLerp(.58f, 1.15f, gap));
             }
             float span = Vector3.Distance(Target.position, ConversationTarget.position);
             // Compose for the physical gap and the display, independently of field zoom.
@@ -384,7 +411,10 @@ namespace PathOfDawn.Presentation
                 {
                     // Keep a little looking room towards the listener and the eyes above the text panel.
                     Vector3 towardListener = Vector3.ProjectOnPlane(listener - speaker, Vector3.up).normalized;
-                    return speaker + Vector3.up * (speakerHeight * .79f) + towardListener * .11f;
+                    var head = travelerSpeaking ? targetHead : conversationHead;
+                    float chin = head != null ? head.position.y : speaker.y + speakerHeight * .88f;
+                    speaker.y = chin - speakerHeight * .088f;
+                    return speaker + towardListener * .105f;
                 }
                 Vector3 conversationFocus = Vector3.Lerp(listener, speaker, .61f);
                 conversationFocus.y = Mathf.Lerp(listener.y + listenerHeight * .82f,
@@ -460,6 +490,7 @@ namespace PathOfDawn.Presentation
             // Authored stature stays stable while the idle head/cloth bounds
             // animate. Generic targets without a ready actor retain measured bounds.
             var actor = Target.GetComponentInChildren<GospelPilgrimageActor>(true);
+            targetActor = actor;
             float stature = actor != null && actor.HasSkinnedModel ? actor.VisualHeight : 0;
             actorHeight = Finite(stature) && stature > 0 ? Mathf.Clamp(stature, 1.2f, 2.2f)
                 : found ? Mathf.Clamp(bounds.size.y, 1.2f, 2.2f) : 1.5f;
@@ -530,8 +561,23 @@ namespace PathOfDawn.Presentation
             float angleToSpeaker = speakingCloseup ? 29 : 68;
             float offsetFromLine = travelerSpeaking ? 180 - angleToSpeaker : angleToSpeaker;
             float first = Mathf.Repeat(side + offsetFromLine, 360), second = Mathf.Repeat(side - offsetFromLine, 360);
-            if (Mathf.Abs(Mathf.DeltaAngle(first, currentYaw)) > Mathf.Abs(Mathf.DeltaAngle(second, currentYaw)))
+            if (conversationSide < 0 || (conversationSide == 0 &&
+                Mathf.Abs(Mathf.DeltaAngle(first, currentYaw)) > Mathf.Abs(Mathf.DeltaAngle(second, currentYaw))))
             { float swap = first; first = second; second = swap; }
+
+            // The speaker can retain a different physical heading after a save or approach
+            // the other person obliquely. Frame the eyes on the actual animated head.
+            var speaker = travelerSpeaking ? targetActor : conversationActor;
+            var face = speaker != null ? speaker.CharacterView : null;
+            frameSpeakingFace = speakingCloseup && face != null && face.Head != null;
+            if (frameSpeakingFace)
+            {
+                Vector3 forward = face.FaceForward;
+                speakerFrontYaw = Mathf.Atan2(-forward.x, -forward.z) * Mathf.Rad2Deg;
+                float sideOfFace = Mathf.DeltaAngle(speakerFrontYaw, first) < 0 ? -1f : 1f;
+                first = Mathf.Repeat(speakerFrontYaw + sideOfFace * 26f, 360);
+                second = Mathf.Repeat(speakerFrontYaw - sideOfFace * 26f, 360);
+            }
 
             var desired = Probe(origin, conversationPoseHeld ? conversationYaw : first,
                 conversationPoseHeld ? conversationPitch : 5, requested);
@@ -562,6 +608,9 @@ namespace PathOfDawn.Presentation
             if (readable)
             {
                 conversationYaw = selected.Yaw; conversationPitch = selected.Pitch;
+                float bearing = Mathf.DeltaAngle(side, selected.Yaw);
+                if (Mathf.Abs(bearing) > 1f && Mathf.Abs(bearing) < 179f)
+                    conversationSide = bearing > 0 ? 1 : -1;
                 conversationPoseHeld = true;
             }
             float nextYaw = snap ? selected.Yaw : Mathf.SmoothDampAngle(effectiveYaw, selected.Yaw,
@@ -582,6 +631,7 @@ namespace PathOfDawn.Presentation
         }
 
         bool ConversationComfortable(Vector3 origin, CameraPose pose) => pose.Valid
+            && (!frameSpeakingFace || Mathf.Abs(Mathf.DeltaAngle(pose.Yaw, speakerFrontYaw)) <= 44f)
             && pose.Distance >= ComfortableDistance
             && Readable(origin + pose.Direction * pose.Distance, pose.Rotation);
 
@@ -760,9 +810,59 @@ namespace PathOfDawn.Presentation
         bool Readable(Vector3 position, Quaternion rotation)
         {
             if (!conversationReady) return ReadableBody(bodyPoints, position, rotation, .07f, .93f);
-            if (speakingCloseup) return FaceInFrame(travelerSpeaking ? bodyPoints : conversationPoints, position, rotation);
+            if (speakingCloseup)
+            {
+                var speaker = travelerSpeaking ? bodyPoints : conversationPoints;
+                var listener = travelerSpeaking ? conversationPoints : bodyPoints;
+                var actor = travelerSpeaking ? targetActor : conversationActor;
+                var face = actor != null ? actor.CharacterView : null;
+                if (face != null)
+                {
+                    Vector3 toCamera = Vector3.ProjectOnPlane(position - face.EyePosition, Vector3.up).normalized;
+                    if (Vector3.Dot(face.FaceForward, toCamera) < .7071f) return false;
+                }
+                return FaceInFrame(speaker, position, rotation)
+                    && ListenerAtFrameEdge(listener, travelerSpeaking ? conversationHeight : actorHeight,
+                        speaker[0], position, rotation);
+            }
             return FaceInFrame(bodyPoints, position, rotation) && FaceInFrame(conversationPoints, position, rotation)
                 && PairScreenSeparation(position, rotation) >= .11f;
+        }
+
+        bool ListenerAtFrameEdge(Vector3[] body, float height, Vector3 speakerHead,
+            Vector3 eye, Quaternion rotation)
+        {
+            // A clear ray to the eyes alone permits an entire foreground hood across
+            // the speaker's shoulder. Project the listener's head, shoulders and hips
+            // as volumes. An over-the-shoulder sliver can remain at either frame edge.
+            var inverse = Quaternion.Inverse(rotation);
+            Vector3 speaker = inverse * (speakerHead - eye);
+            Vector3 listener = inverse * (body[0] - eye);
+            float speakerDepth = speaker.z;
+            float tan = Mathf.Tan(View.fieldOfView * .5f * Mathf.Deg2Rad);
+            float halfWidth = tan * View.aspect;
+
+            // In an intimate two-shot a moderately sized shoulder belongs in frame.
+            // Require a gap between both projected heads and cap the listener's width.
+            if (listener.z > View.nearClipPlane && speakerDepth > View.nearClipPlane
+                && listener.z > speakerDepth * .70f)
+            {
+                float projectedGap = Mathf.Abs(listener.x / listener.z - speaker.x / speakerDepth);
+                float headRadii = height * (.105f / listener.z + .064f / speakerDepth);
+                if (projectedGap > headRadii && height * .115f / (halfWidth * listener.z) <= .265f) return true;
+            }
+            float centralHalfWidth = halfWidth * .68f;
+            return ClearAt(body[0], height * .115f) && ClearAt(body[4], height * .17f)
+                && ClearAt(body[1], height * .13f);
+
+            bool ClearAt(Vector3 point, float radius)
+            {
+                Vector3 local = inverse * (point - eye);
+                float far = local.z + radius;
+                if (far <= View.nearClipPlane || local.z - radius >= speakerDepth) return true;
+                if (Mathf.Abs(local.y) - radius >= far * tan) return true;
+                return Mathf.Abs(local.x) - radius >= far * centralHalfWidth;
+            }
         }
 
         bool FaceInFrame(Vector3[] points, Vector3 position, Quaternion rotation)

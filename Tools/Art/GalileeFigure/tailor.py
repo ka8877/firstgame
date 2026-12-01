@@ -228,6 +228,14 @@ class Tailor:
         x = xc[:, None] + rx[:, None] * np.sign(s) * abs(s) ** 0.89
         z = cz[:, None] + rz[:, None] * np.sign(c) * abs(c) ** 0.90
         y = y.copy()
+        # The broad opening follows the actual neckline in the front study.
+        # A high closed cylinder here would project a second chin between
+        # the sculpted throat and the shirt every time the head turns.
+        front_row = {"Mary": 221, "JesusChild": 223, "JesusAdult": 204, "Joseph": 216, "Teacher": 211}[self.role]
+        front_neck = (986 - front_row) / 944
+        rim_height = fit.necky + 0.002 - sm(-0.76, 0.85, c) * (fit.necky + 0.002 - front_neck)
+        tuck = sm(fit.necky - 0.101, top, y)
+        y -= tuck * (top - rim_height[None, :])
         y += (
             0.0035
             * (np.cos(4 * t + 0.43) + 0.48 * np.sin(7 * t - 0.3))
@@ -243,7 +251,19 @@ class Tailor:
         vw = np.stack((front * (1 - profile), (1 - front) * (1 - profile), profile), 1)
         relief, dye = fit.fields(p, vw)
         n = normals(p, tri)
-        p = p + n * (relief * 0.78 + 0.004 * dye)[:, None]
+        # Pleats hang from the belt to the hem. Fine ripples in the photograph
+        # belong in the albedo; the actual cut has long flutes and a raised,
+        # turned outer wrap with its own edge.
+        y0 = p[:, 1]
+        phase = {"JesusChild": 0.6, "Mary": 2.9, "Joseph": 1.6,
+                 "JesusAdult": 2.15, "Teacher": 0.95}[self.role]
+        cloth_angle = t.ravel()
+        skirt = (1 - sm(0.47, 0.62, y0)) * (0.22 if self.role == "Joseph" else 1)
+        wave = cloth_angle * 15 + phase + 2.8 * y0 + 0.39 * np.sin(3 * cloth_angle - y0 * 3)
+        pleat = (np.cos(wave) + 0.31 * np.cos(2 * wave - 0.3)) * skirt
+        turnover = 4 * dye * (1 - dye) * sm(0.34, 0.48, y0) * (1 - sm(0.81, 0.88, y0))
+        relief = relief * 0.73 + 0.0048 * pleat + 0.0055 * turnover + 0.0085 * dye
+        p = p + n * relief[:, None]
         # The photograph includes the sleeve at the axilla. Ease the fitted bodice away
         # from the moving arm and keep the underarm continuous into the ribcage.
         ease = sm(0.55, 0.64, p[:, 1]) * (1 - sm(0.755, 0.807, p[:, 1]))
@@ -256,8 +276,9 @@ class Tailor:
         leg = (1 - sm(0.30, 0.55, y)) * (0.87 if h0 < 0.18 else 0.84)
         nearleg = np.clip(abs(x) / 0.09, 0, 1)
         leg *= 0.68 + 0.32 * nearleg
+        leg *= 0.88
         w *= 1 - leg[:, None]
-        right = sm(-0.058, 0.058, x)
+        right = sm(-0.103, 0.103, x)
         knee = (1 - sm(0.225, 0.345, y)) * 0.83
         for side, factor in [("R", right), ("L", 1 - right)]:
             w[:, self.bi("UpperLeg", side)] += leg * factor * (1 - knee)
@@ -285,30 +306,12 @@ class Tailor:
         f[:, 1] = np.clip(x / 0.14, -1, 1)
         grain = np.column_stack((t.ravel() / np.pi * 0.58, y * 1.6))
         long_hem = 0.026 if h0 < 0.18 else 0.004
-        from scipy.spatial import cKDTree
-
-        under = next(panel.data for panel in self.legacy if panel.name == "underdress")
+        # The hem slides between the legs. Weight it continuously across the
+        # circumference; transferring nearest vertices from a different skirt
+        # creates a zipper of alternating left/right stripes in a standing pose.
+        # Preserve the measured shoulder fit while the skirt hangs from the pelvis.
         body = p * self.h + self.world0
-        target = body.copy()
-        upper = self.rig["J_Bip_C_Hips"][1] + self.h * 0.045
-        target[:, 1] = np.interp(
-            body[:, 1], [h0 * self.h, upper], [under["p"][:, 1].min() + 0.002, upper]
-        )
-        distance, near = cKDTree(under["p"]).query(target, k=14)
-        mix = 1 / (0.00008 + distance**2)
-        mix /= mix.sum(1, keepdims=True)
-        source = under[near]
-        transfer = np.zeros_like(w)
-        for k in range(4):
-            np.add.at(
-                transfer,
-                (np.arange(len(p))[:, None], source["ids"][:, :, k]),
-                mix * source["w"][:, :, k],
-            )
         blend = (1 - sm(0.45, 0.56, y))[:, None]
-        w = w * (1 - blend) + transfer * blend
-        # At rest the drape is already in the measured frame of the hips; only the
-        # upper sleeves require rotation out of their photographed A pose.
         physical = self.bind(p, w) * (1 - blend) + body * blend
         lift = long_hem * (1 - sm(h0, h0 + 0.17, y))
         physical[:, 1] += self.h * lift
@@ -320,6 +323,24 @@ class Tailor:
         ):
             rim = p[ring]
             center = rim.mean(0)
+            if name == "neck facing":
+                # Bridge the visible space from the tunic opening to the lower
+                # throat. A four-ring clavicle slopes up under the real head;
+                # the outer edge overlaps the sewn edge by one millimetre.
+                xz = rim[:, [0, 2]] - center[[0, 2]]
+                rows = []
+                for fraction, rise in ((1.018, -.0012), (.86, .0035), (.63, .015), (.30, .031)):
+                    row = rim.copy()
+                    row[:, [0, 2]] = center[[0, 2]] + xz * fraction
+                    row[:, 1] += rise
+                    rows.append(row)
+                junction = np.concatenate(rows)
+                self.add("collarbone", junction, np.tile(w[ring], (4, 1)),
+                         grid_faces(4, cols, reverse=True), [1, 0, 0, 0], 0,
+                         np.tile(grain[ring], (4, 1)),
+                         fixed=np.tile(physical[ring], (4, 1)) +
+                         (junction - np.tile(rim, (4, 1))) * self.h)
+                continue
             inward = rim.copy()
             inward[:, [0, 2]] -= (inward[:, [0, 2]] - center[[0, 2]]) * (
                 0.028 if down == 1 else 0.06
@@ -402,9 +423,12 @@ class Tailor:
                 shift = 0
             radii.append(r)
             shifts.append(shift)
-        r = gaussian_filter1d(radii, 1.0)
+        # The rounded sleeve cap disappears into the shoulder seam. Its
+        # innermost ring is narrow enough to be enclosed by the bodice.
+        r = gaussian_filter1d(radii, 1.0) * (0.32 + 0.68 * sm(-0.10, 0.09, tt))
         shift = gaussian_filter1d(shifts, 1)
         centers += b * shift[:, None]
+        centers[:, 0] -= np.sign(start[0]) * 0.013 * (1 - sm(-0.1, 0.09, tt))
         p = (
             centers[:, None, :]
             + b[:, None, :] * (r[:, None, None] * np.cos(phi)[None, :, None])
@@ -440,8 +464,14 @@ class Tailor:
         }[self.role]
         kind[:, 0] = sm(transition - 0.035, transition + 0.025, t)
         grain = np.stack((np.tile(phi, rows) / 6.28, np.repeat(tt, cols)), 1)
-        kind[:, 0] = 0
-        self.add("sleeve " + side, p, w, tri, kind, 0, grain)
+        # Convert the measured A-pose sleeve to the T-pose bind shape with
+        # the same rotation on both sides of the shoulder cap. The clavicle
+        # still participates in motion, but must not leave half of the cap
+        # behind in the fitting pose when the arm drops.
+        fit_weights = w.copy()
+        fit_weights[:, self.bi("UpperArm", side)] += fit_weights[:, self.bi("Shoulder", side)]
+        fit_weights[:, self.bi("Shoulder", side)] = 0
+        self.add("sleeve " + side, p, w, tri, kind, 0, grain, fixed=self.bind(p, fit_weights))
         ring = np.arange((rows - 1) * cols, rows * cols)
         lip = p[ring]
         center = lip.mean(0)
@@ -511,8 +541,13 @@ class Tailor:
                     v[:, 2] = origin[2] + (v[:, 2] - origin[2]) * fullness
                     v[:, 1] = origin[1] + (v[:, 1] - origin[1]) * fullness
                 else:
-                    v[:, 0] = origin[0] + (v[:, 0] - origin[0]) * 1.09
-                    v[:, 2] = origin[2] + (v[:, 2] - origin[2]) * 1.065
+                    level = np.clip((v[:, 1] - origin[1]) / self.h, 0, 1)
+                    shin = sm(0.03, 0.14, level) * (1 - sm(0.22, 0.30, level))
+                    # Keep the arch and ankle narrow, then give gastrocnemius
+                    # and the outer calf separate volumes above the sandal.
+                    v[:, 0] = origin[0] + (v[:, 0] - origin[0]) * (1.09 + 0.23 * shin)
+                    v[:, 2] = origin[2] + (v[:, 2] - origin[2]) * (1.065 + 0.15 * shin)
+                    v[:, 2] -= self.h * 0.006 * shin
                 m = self.trans[self.bi(bone, side)]
                 scan = (v - m[:3, 3]) @ np.linalg.inv(m[:3, :3]).T / self.h
                 if bone == "Foot":
@@ -534,7 +569,12 @@ class Tailor:
                     scan[:, 2] = zlo + (scan[:, 2] - footprint.min()) / max(
                         0.01, np.ptp(footprint)
                     ) * (zhi - zlo)
-                kind = [0, 1, 0, 1] if part.name == "sandals" else [1, 0, 0, 1]
+                kind = np.broadcast_to([0, 1, 0, 1] if part.name == "sandals" else [1, 0, 0, 1],
+                                       (len(v), 4)).astype(float).copy()
+                if name == "leg and foot" and self.role in ("JesusChild", "Joseph"):
+                    # Painted individual toes and straps occupy the foot atlas;
+                    # the uncovered shin draws its own registered skin instead.
+                    kind[:, 3] = 1 - 0.76 * sm(0.085, 0.15, scan[:, 1])
                 self.add(
                     name + " " + side,
                     scan,
@@ -637,7 +677,7 @@ class Tailor:
         ys = np.linspace(lo, top, rows)
         u = np.linspace(0, 1, cols)
         rx = PchipInterpolator(
-            levels, [0.137, 0.123, 0.100, 0.084, 0.079, 0.073, 0.057, 0.031, 0.0025]
+            levels, [0.147, 0.132, 0.100, 0.084, 0.078, 0.070, 0.052, 0.025, 0.0025]
         )(ys)
         rz = PchipInterpolator(
             levels, [0.107, 0.106, 0.103, 0.10, 0.098, 0.090, 0.072, 0.037, 0.003]
@@ -645,7 +685,7 @@ class Tailor:
         cz = (f.head["eye"]["z"] - self.world0[2]) / self.h - 0.055
         mid = cz - 0.028 * (1 - sm(eye - 0.15, eye - 0.005, ys))
         opening = PchipInterpolator(
-            levels, [0.91, 0.83, 0.82, 0.94, 0.84, 0.012, 0, 0, 0]
+            levels, [0.75, 0.80, 0.87, 0.97, 1.01, 0.87, 0, 0, 0]
         )(ys)
         theta = opening[:, None] + (2 * np.pi - 2 * opening[:, None]) * u
         cascade = (0.0023 + 0.0036 * (1 - sm(eye - 0.13, eye + 0.005, ys))) * (
@@ -657,7 +697,20 @@ class Tailor:
         )
         x = (rx[:, None] + folds) * np.sin(theta)
         z = mid[:, None] + (rz[:, None] + folds) * np.cos(theta)
+        # The scarf sits behind the hairline and settles onto one shoulder.
+        # Drop the near end and round the temple instead of forming a radial
+        # crease from forehead to crown.
+        brow = sm(eye + 0.016, eye + 0.063, ys) * (1 - sm(eye + 0.065, top, ys))
+        z -= 0.018 * brow[:, None] * np.maximum(np.cos(theta), 0)
+        crown = sm(eye + .044, eye + .067, ys) * (1 - sm(top - .011, top, ys))
+        z += .014 * crown[:, None] * np.maximum(np.cos(theta), 0)
+        end = 1 - sm(lo, eye - 0.027, ys)
+        x += 0.008 * np.sin(theta * 2 + 0.65) * end[:, None]
+        shoulder = (1 - sm(eye - .150, eye - .055, ys))[:, None]
+        x += .024 * shoulder * np.sin(theta)
+        z += .033 * shoulder * np.maximum(np.cos(theta), 0)
         yy = np.broadcast_to(ys[:, None], x.shape).copy()
+        yy -= end[:, None] * (0.010 + 0.013 * np.sin(theta + 0.3))
         yy -= (
             0.019
             * (1 - sm(lo, eye - 0.106, ys))[:, None]
@@ -677,8 +730,8 @@ class Tailor:
         self.add("woven head covering", v, w, tri, [0, 0, 0.24, 0], wind, grain)
         grid = np.arange(rows * cols).reshape(rows, cols)
         for start in (True, False):
-            edge = grid[ys < eye + 0.047, 0 if start else -1]
-            inner = grid[ys < eye + 0.047, 2 if start else -3]
+            edge = grid[ys < eye + 0.081, 0 if start else -1]
+            inner = grid[ys < eye + 0.081, 2 if start else -3]
             outer = v[edge].copy()
             inside = v[inner].copy()
             outward = unit(

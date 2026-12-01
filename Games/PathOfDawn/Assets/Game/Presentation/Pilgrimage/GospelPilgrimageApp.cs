@@ -15,6 +15,7 @@ namespace PathOfDawn.Presentation
     public sealed class GospelPilgrimageApp : MonoBehaviour
     {
         public TMP_FontAsset KoreanFont;
+        GospelTitlePortrait titlePortrait;
         public GospelJourney Journey { get; private set; }
         public GospelChronicle Chronicle => Journey?.Chronicle;
         public GospelPilgrimageWorld World { get; private set; }
@@ -171,12 +172,29 @@ namespace PathOfDawn.Presentation
             CameraRig.InputEnabled = false;
             music.SetChapter("birth");
             Ui.ShowTitle(PersistentSaves.Exists(activeSlot));
+            if (titlePortrait == null)
+            {
+                var title = new GameObject("Living title portrait");
+                title.transform.SetParent(transform, false);
+                titlePortrait = title.AddComponent<GospelTitlePortrait>();
+                titlePortrait.Prepare(this);
+            }
+        }
+
+        void CloseTitlePortrait()
+        {
+            if (titlePortrait == null) return;
+            titlePortrait.gameObject.SetActive(false);
+            Destroy(titlePortrait.gameObject);
+            titlePortrait = null;
+            CameraRig.Snap();
         }
 
         static string NewSlot() => GospelJourney.SaveSlot + "-storybook-" + DateTime.UtcNow.Ticks;
 
         public void StartNew()
         {
+            CloseTitlePortrait();
             Voice?.Stop("new-journey");
             SuspendFieldPresentation();
             Journey = GospelJourney.NewChronicleJourney();
@@ -208,6 +226,7 @@ namespace PathOfDawn.Presentation
             try
             {
                 var load = GospelPilgrimageSave.Prepare(GospelSaveCodec.Decode(payload));
+                CloseTitlePortrait();
                 var peopleSave = GospelSaveCodec.DecodePeople(payload);
                 Journey = load.Journey;
                 People.ResetJourney();
@@ -333,7 +352,18 @@ namespace PathOfDawn.Presentation
             if (npcRoot != null)
             {
                 var partner = npcRoot.GetComponentInChildren<GospelPilgrimageActor>();
-                if (partner != null) partner.FaceConversationPartner(Player.Position);
+                if (partner != null)
+                {
+                    partner.FaceConversationPartner(Player.Position);
+                    if (!Chronicle.CurrentQuest.IsPrologue && Actor?.CharacterView?.Head != null && partner.CharacterView?.Head != null)
+                    {
+                        // Look at the other person's actual eye level, which changes with the traveler's age.
+                        var traveler = Actor.CharacterView;
+                        var listener = partner.CharacterView;
+                        traveler.SetEyeline(listener.EyePosition);
+                        listener.SetEyeline(traveler.EyePosition);
+                    }
+                }
             }
             Player.Enabled = false;
             CameraRig.InputEnabled = false;
@@ -546,6 +576,7 @@ namespace PathOfDawn.Presentation
             StopSpeakingModel(); HidePortraits();
             if (clearConversation)
             {
+                Actor?.CharacterView?.SetEyeline(null);
                 // Keep the current opening behind a book/menu. Otherwise wide
                 // screen gutters could expose the future-age exploration field.
                 bool keepOpening = InGame && Chronicle != null && !Chronicle.IsComplete

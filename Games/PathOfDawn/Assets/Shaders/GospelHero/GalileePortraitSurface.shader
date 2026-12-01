@@ -36,9 +36,11 @@ Shader "FirstGame/Galilee/Portrait surface"
             #pragma fragment Frag
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "GalileeCastLighting.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_TailoredPigment); SAMPLER(sampler_TailoredPigment);
             TEXTURE2D(_Relief); SAMPLER(sampler_Relief);
@@ -56,6 +58,43 @@ Shader "FirstGame/Galilee/Portrait surface"
                 // Interpolated normals and strand tangents can cancel across the seam of a two-sided hair card.
                 return direction * rsqrt(max(dot(direction, direction), 1e-8));
             }
+            half3 PortraitLight(half3 pigment, half3 normal, half3 strand, half3 view,
+                half glintWidth, Light light)
+            {
+                half3 midway = SafeNormalize(view + light.direction);
+                half nl = dot(normal, light.direction);
+                half nh = saturate(dot(normal, midway));
+                half wrap = saturate((nl + .23h) / 1.23h);
+                half visibility = saturate(light.shadowAttenuation);
+                half3 incident = CastIlluminance(light);
+
+                if (_SurfaceKind < .5h)
+                {
+                    half3 scatter = CastSkinDiffuse(nl) * lerp(.19h, 1.h, visibility);
+                    // Broad moisture and a smaller surface reflection reveal soft changes
+                    // of plane at the lid, lip and nose without a painted white stripe.
+                    half spec = .025h * pow(nh, 22.h) + .024h * pow(nh, 78.h);
+                    return incident * (.91h * pigment * scatter + spec * visibility * saturate(nl * 3.h));
+                }
+                if (_SurfaceKind < 1.5h)
+                {
+                    // The long highlight runs across a lock, and falls away as it turns
+                    // away from the light. The width is independent of the card triangle.
+                    half along = dot(strand, midway);
+                    half band = pow(saturate(1.h - along * along), 28.h);
+                    half3 sheen = (.025h + pigment * .19h) * band * wrap;
+                    return incident * (pigment * (.86h * wrap) * lerp(.22h, 1.h, visibility)
+                        + sheen * visibility);
+                }
+                if (_SurfaceKind < 2.5h)
+                {
+                    half peak = lerp(155.h, 34.h, glintWidth);
+                    half reflection = pow(nh, peak) * lerp(.79h, .16h, glintWidth);
+                    return incident * visibility * (.76h * pigment * saturate((nl + .38h) / 1.38h)
+                        + reflection * saturate(nl * 5.h));
+                }
+                return incident * visibility * (.77h * pigment * wrap + .035h * pow(nh, 42.h));
+            }
             Varyings Vert(Vertex v)
             {
                 Varyings o; VertexPositionInputs p=GetVertexPositionInputs(v.p.xyz);
@@ -65,7 +104,11 @@ Shader "FirstGame/Galilee/Portrait surface"
             }
             half4 Frag(Varyings i, FRONT_FACE_TYPE front : FRONT_FACE_SEMANTIC):SV_Target
             {
-                half4 surface=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv)*_Color;
+                bool eye = _SurfaceKind > 1.5h && _SurfaceKind < 2.5h;
+                // The two fitted corneas have separate pivots and the same planar iris UV.
+                const float2 irisCenter = float2(.287, .29);
+                float2 pigmentUV = eye ? irisCenter + (i.uv - irisCenter) * .865 : i.uv;
+                half4 surface=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,pigmentUV)*_Color;
                 half strandAlpha=surface.a;
                 #if defined(_ALPHATEST_ON)
                     if (_HasGroomPigment<.5) clip(surface.a-_Cutoff);
@@ -90,41 +133,69 @@ Shader "FirstGame/Galilee/Portrait surface"
                     surface.a=max(surface.a,strandAlpha*i.fitWeight.y*.86h);
                     clip(surface.a-_Cutoff);
                 }
-                if(i.fitWeight.y>.001h) {
-                    half3 a=SAMPLE_TEXTURE2D(_TailoredPigment,sampler_TailoredPigment,i.fitUV.xy).rgb;
-                    half3 b=SAMPLE_TEXTURE2D(_TailoredPigment,sampler_TailoredPigment,i.fitUV.zw).rgb;
-                    surface.rgb=lerp(surface.rgb,lerp(a,b,saturate(i.fitWeight.x)),saturate(i.fitWeight.y));
+                // The cloth register ends on triangles of the moving neck. Its
+                // projected coordinates and their gradients must survive that mask.
+                float4 fitDx = ddx(i.fitUV), fitDy = ddy(i.fitUV);
+                if (i.fitWeight.y > .001h)
+                {
+                    half3 baseDye = surface.rgb;
+                    half3 rear = SAMPLE_TEXTURE2D_GRAD(_TailoredPigment,sampler_TailoredPigment,
+                        i.fitUV.xy,fitDx.xy,fitDy.xy).rgb;
+                    half3 side = SAMPLE_TEXTURE2D_GRAD(_TailoredPigment,sampler_TailoredPigment,
+                        i.fitUV.zw,fitDx.zw,fitDy.zw).rgb;
+                    if (!all(rear >= 0.h) || !all(rear <= 1.01h)) rear = baseDye;
+                    if (!all(side >= 0.h) || !all(side <= 1.01h)) side = baseDye;
+                    half3 registered = lerp(rear,side,saturate(i.fitWeight.x));
+                    surface.rgb = lerp(baseDye,registered,saturate(i.fitWeight.y));
                 }
                 float3 n=PortraitDirection(i.n)*IS_FRONT_VFACE(front,1,-1);
-                float3 t=PortraitDirection(i.t.xyz), b=PortraitDirection(cross(n,t))*i.t.w;
+                float3 broadNormal = n;
+                float3 t=PortraitDirection(i.t.xyz - n * dot(n, i.t.xyz));
+                float3 b=PortraitDirection(cross(n,t))*i.t.w;
                 if (_ReliefStrength>0) {
                     half2 detail=SAMPLE_TEXTURE2D(_Relief,sampler_Relief,i.uv).rg*2-1;
                     n=PortraitDirection(n+_ReliefStrength*(detail.x*t+detail.y*b));
                 }
-                Light key=GetMainLight(TransformWorldToShadowCoord(i.world));
-                float3 view=PortraitDirection(GetWorldSpaceViewDir(i.world)), midway=PortraitDirection(view+key.direction);
-                half nl=dot(n,key.direction), nv=saturate(dot(n,view));
-                float rim=saturate(1.-nv); rim=rim*rim*rim;
-                half wrap=saturate((nl+.35)/1.35), shadow=lerp(.57,1.,key.shadowAttenuation);
-                half3 fill=.37+min(.29,max(0.,SampleSH(n))*.43);
-                half3 light=fill+.66*wrap*shadow*lerp(half3(1,1,1),min(key.color,1.65),.43);
-                half3 rgb=surface.rgb*light;
-                if (_SurfaceKind < .5) {
-                    half grazing=rim;
-                    rgb+=surface.rgb*half3(.15,.052,.027)*(1.-wrap)*(.55+.45*grazing);
-                    rgb+=half3(.075,.058,.045)*pow(saturate(dot(n,midway)),32.)*shadow;
-                } else if (_SurfaceKind < 1.5) {
-                    float strand=saturate(1.-abs(dot(b,midway)));
-                    float strand2=strand*strand, strand4=strand2*strand2;
-                    half sheen=strand4*strand4*strand2*strand*saturate(nl*.65+.35);
-                    rgb+=surface.rgb*(.20*sheen+.11*rim);
-                } else if (_SurfaceKind < 2.5) {
-                    half glint=pow(saturate(dot(n,midway)),96.);
-                    half sclera=smoothstep(.23,.63,min(surface.r,min(surface.g,surface.b)));
-                    half lid=lerp(1.,.83,smoothstep(.558,.60,i.painting.y));
-                    rgb=surface.rgb*(.73+.35*wrap)*lid*lerp(half3(1,1,1),half3(.96,.87,.83),sclera);
-                    rgb+=half3(.55,.61,.64)*glint;
+
+                half3 view = SafeNormalize(GetWorldSpaceViewDir(i.world));
+                half glintWidth = saturate(length(fwidth(n)) * 1.8h);
+                half3 ambient = CastAmbient(broadNormal);
+                half3 pigment = surface.rgb;
+                Light key = GetMainLight(TransformWorldToShadowCoord(i.world + broadNormal * .0015));
+                if (eye)
+                {
+                    half iris = 1.h - smoothstep(.102h, .128h, length(pigmentUV - irisCenter));
+                    // The pigment atlas contains a photographed reflection. Compress its
+                    // brightest flecks before adding the reflection of this scene's lights.
+                    half luminance = Luminance(pigment);
+                    pigment *= lerp(1.h, min(1.h, .42h / max(luminance, .001h)), iris);
+                    half irisRing = smoothstep(.038h, .074h, length(pigmentUV - irisCenter)) * iris;
+                    pigment *= 1.h + .30h * irisRing;
+                    half sclera = 1.h - iris;
+                    half lid = smoothstep(.553h, .61h, i.painting.y);
+                    pigment *= (1.h - .20h * lid) * lerp(half3(1,1,1), half3(.93h,.91h,.88h), sclera);
                 }
+                half3 rgb = pigment * ambient;
+                if (eye)
+                {
+                    // The lower dome picks up the room and the upper dome the sky.
+                    // Both follow the corneal normal as the gaze or camera moves.
+                    half3 reflection = reflect(-view, n);
+                    half sky = smoothstep(.33h, .94h, reflection.y);
+                    half3 opening = SafeNormalize(key.direction + half3(0, .4h, 0));
+                    half aperture = smoothstep(.900h, .979h, dot(reflection, opening));
+                    // An open sky or doorway is much larger than the sun's specular
+                    // image. It stays visible under the upper lid in indirect light.
+                    rgb += ambient * (.012h + .061h * sky + .38h * aperture);
+                }
+                rgb += PortraitLight(pigment, n, b, view, glintWidth, key);
+                #ifdef _ADDITIONAL_LIGHTS
+                    uint count = GetAdditionalLightsCount();
+                    LIGHT_LOOP_BEGIN(count)
+                        Light lamp = GetAdditionalLight(lightIndex, i.world);
+                        rgb += PortraitLight(pigment, n, b, view, glintWidth, lamp);
+                    LIGHT_LOOP_END
+                #endif
                 return half4(MixFog(rgb,i.fog),surface.a*_StrokeOpacity);
             }
             ENDHLSL

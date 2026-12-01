@@ -452,13 +452,13 @@ namespace PathOfDawn.Presentation
             // A close, source-textured tree and crafted vessels give the first
             // meeting a human scale. The real central gate remains open.
             NprTree(root, new Vector3(-32.6f, TerrainHeight(-32.6f, -1.6f, false), -1.6f), 4.8f, 28, false);
-            foreach (var p in new[] { new Vector2(-36.7f, -11.3f), new Vector2(-21.6f, -13.8f), new Vector2(-22f, 2.7f) })
+            foreach (var p in new[] { new Vector2(-36.7f, -11.3f), new Vector2(-21.6f, -13.8f), new Vector2(-25.2f, 8.8f) })
             {
                 NprTree(root, new Vector3(p.x, TerrainHeight(p.x, p.y, false), p.y), 5.1f, (int)(p.x * 15));
             }
             Vector3 planter = new Vector3(-32.8f, TerrainHeight(-32.8f, -6.2f, false), -6.2f);
             props.AddClayPlanter(root, planter, .63f, 17); AuthoredPropCount++;
-            NprShrub(root, planter + Vector3.up * .43f, .86f, 32);
+            NprShrub(root, planter + Vector3.up * .43f, .55f, 32);
             foreach (var p in new[] { new Vector3(-32.4f, 0, -10.1f), new Vector3(-24.1f, 0, -1.9f) })
             {
                 props.AddCeramicVessel(root, new Vector3(p.x, TerrainHeight(p.x, p.z, false), p.z), .77f, p.x * 8);

@@ -96,6 +96,9 @@ namespace FirstGame.Editor
                 candidates.Add(characters + "Models");
                 candidates.Add(characters + "Textures");
                 candidates.Add(characters + "Materials/Characters");
+                // The current adventure plays its chapter scores through GospelStorybookAudio.
+                // Keep the original Journey title music in the project for the older player.
+                candidates.Add("Assets/Resources/Audio/dawn-on-galilee.ogg");
             }
             // The current field retains temple props, reading illustrations and
             // SoftGlow. Earlier source art remains editable and is restored byte

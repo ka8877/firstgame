@@ -1162,6 +1162,86 @@ namespace PathOfDawn.SmokeTests
             }
         }
 
+        IEnumerator CaptureAdultReply(string light)
+        {
+            Assert.That(VisibleText(), Does.Contain(App.Chronicle.CurrentStoryBeat.Text));
+            yield return SmokeUi.WaitUntil(() => App.CameraRig.IsSpeakerCloseup,
+                5, "The adult's reply must activate the live conversation camera before capture.");
+            Vector3 traveler = App.Player.Position;
+            float yaw = App.Player.FacingYaw;
+            yield return SmokeUi.Capture("PathOfDawn", "npr-" + attempt + "-adult-reply-to-john-" + light,
+                1600, 900, () => AssertAdultPortraitAtRenderedAspect(light), 1.3f);
+            yield return SmokeUi.Capture("PathOfDawn", "npr-" + attempt + "-adult-reply-to-john-" + light + "-mobile",
+                844, 390, () => AssertAdultPortraitAtRenderedAspect(light), 1.3f);
+            Assert.That(Vector3.Distance(App.Player.Position, traveler), Is.LessThan(.03f));
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(App.Player.FacingYaw, yaw)), Is.LessThan(.01f));
+        }
+
+        void AssertAdultPortraitAtRenderedAspect(string light)
+        {
+            var actor = App.Actor.CharacterView;
+            var camera = App.SceneCamera;
+            var eyes = camera.WorldToViewportPoint(actor.EyePosition);
+            Assert.That(eyes.z, Is.GreaterThan(camera.nearClipPlane));
+            Assert.That(eyes.x, Is.InRange(.07f, .93f));
+            Assert.That(eyes.y, Is.InRange(.35f, .93f));
+            var toCamera = Vector3.ProjectOnPlane(camera.transform.position - actor.EyePosition, Vector3.up);
+            float angle = Vector3.Angle(actor.FaceForward, toCamera);
+            var eyeBones = actor.SkinnedRenderers.SelectMany(r => r.bones)
+                .Where(b => b != null && (b.name == "Gaze L" || b.name == "Gaze R")).Distinct().ToArray();
+            Assert.That(eyeBones.Length, Is.EqualTo(2));
+            float span = Vector3.Distance(eyeBones[0].position, eyeBones[1].position);
+            float apparentWidth = Mathf.Abs(camera.WorldToViewportPoint(eyeBones[0].position).x -
+                camera.WorldToViewportPoint(eyeBones[1].position).x);
+            float fullWidth = camera.WorldToViewportPoint(actor.EyePosition + camera.transform.right * span).x - eyes.x;
+            var listener = App.People.CurrentPerson.RootTransform.GetComponentInChildren<GospelPilgrimageActor>();
+            var meshes = listener.CharacterView.SkinnedRenderers.Where(r => r.enabled && !r.forceRenderingOff).ToArray();
+            Assert.That(meshes.Length, Is.GreaterThan(0));
+            var bounds = meshes[0].bounds;
+            foreach (var mesh in meshes) bounds.Encapsulate(mesh.bounds);
+            Debug.Log("Adult dialogue " + light + " rendered camera angle " + angle + " eye viewport " + eyes +
+                " eye-width fraction " + apparentWidth / fullWidth + " aspect " + camera.aspect +
+                " camera " + camera.transform.position.ToString("F3") + " rig yaw " + App.CameraRig.EffectiveYaw +
+                " lens " + camera.fieldOfView + " distance " + App.CameraRig.ResolvedDistance +
+                " readable " + App.CameraRig.HasReadableConversationView + " speaker " + actor.EyePosition.ToString("F3") +
+                " face forward " + actor.FaceForward.ToString("F3") + " listener " + listener.transform.position.ToString("F3") +
+                " listener eyes " + listener.CharacterView.EyePosition.ToString("F3") +
+                " listener viewport " + camera.WorldToViewportPoint(listener.CharacterView.EyePosition).ToString("F3") +
+                " listener drawn bounds " + bounds);
+            Assert.That(App.CameraRig.ConversationObstructionCount, Is.Zero);
+            Assert.That(angle, Is.LessThanOrEqualTo(45f), "Keep both eyes in the frontal three-quarter portrait.");
+            Assert.That(apparentWidth, Is.GreaterThan(fullWidth * .65f), "A near-profile cannot present both eyes at this scale.");
+        }
+
+        [UnityTest]
+        public IEnumerator AdultReplyToJohnUsesTheVisibleSpeakerAndDefaultDaylight()
+        {
+            yield return Click("새 여정 시작");
+            for (int turn = 0; turn < 220 && !App.Chronicle.IsComplete; turn++)
+            {
+                if (App.Ui.CurrentView == "chapter")
+                    yield return Click("이야기 속으로");
+                else if (App.Ui.CurrentView == "journey")
+                {
+                    yield return ReachCurrentPerson();
+                    yield return AcceptCurrentPerson();
+                }
+                else if (App.Ui.CurrentView == "story" && App.Actor.IsAdult && App.Chronicle.CurrentStoryBeat.Speaker == "예수님")
+                {
+                    Assert.That(App.Chronicle.ChapterId, Is.EqualTo("baptism"));
+                    Assert.That(App.Actor.LampEquipped, Is.False, "The new traveler's daylight portrait uses the optional lamp's default state.");
+                    yield return CaptureAdultReply("daylight");
+                    yield break;
+                }
+                else
+                {
+                    Assert.That(App.Ui.CurrentView, Is.EqualTo("story").Or.EqualTo("scripture-acquired"));
+                    yield return Click("이야기 계속");
+                }
+            }
+            Assert.Fail("The fresh journey must reach Jesus's reply to John.");
+        }
+
         [UnityTest]
         public IEnumerator AllTwentyThreeEventsAndNineteenPassagesSurviveActualNprTravelAndReload()
         {
@@ -1185,7 +1265,10 @@ namespace PathOfDawn.SmokeTests
             {
                 Assert.That(App.OpeningStage.IsVisible, Is.False);
                 Assert.That(App.Actor.gameObject.activeInHierarchy && App.CameraRig.enabled, Is.True);
-                Assert.That(App.SceneCamera.fieldOfView, Is.EqualTo(fieldFov).Within(.0001f));
+                bool closeup = App.CameraRig.IsSpeakerCloseup;
+                if (closeup)
+                    Assert.That(App.Ui.CurrentView, Is.EqualTo("story"), "A close-up is only active during spoken dialogue.");
+                Assert.That(App.SceneCamera.fieldOfView, Is.EqualTo(closeup ? 39f : fieldFov).Within(.0001f));
                 bool temple = App.World.TempleRoot.gameObject.activeInHierarchy;
                 bool jordan = App.World.JordanRoot.gameObject.activeInHierarchy;
                 Assert.That(temple ^ jordan, Is.True, "Exactly one actual field chapter must be active.");
@@ -1195,6 +1278,7 @@ namespace PathOfDawn.SmokeTests
             yield return Click("새 여정 시작");
             var visited = new HashSet<string>(); var acquired = new HashSet<string>();
             var capturedOpeningSets = new HashSet<string>(); bool observedNight = false;
+            bool capturedLampReply = false;
             int openingTurns = 0, acceptedPeople = 0, safety = 0; bool reloadedEncounter = false, equipped = false;
             while (!App.Chronicle.IsComplete && safety++ < 220)
             {
@@ -1282,6 +1366,12 @@ namespace PathOfDawn.SmokeTests
                 }
                 string text = App.Chronicle.CurrentStoryBeat.Text, speaker = App.Chronicle.CurrentStoryBeat.Speaker;
                 Assert.That(VisibleText(), Does.Contain(text)); Assert.That(VisibleText(), Does.Contain(speaker));
+                if (!capturedLampReply && App.Actor.IsAdult && speaker == "예수님")
+                {
+                    Assert.That(App.Actor.LampEquipped, Is.True);
+                    yield return CaptureAdultReply("lamp");
+                    capturedLampReply = true;
+                }
                 int index = App.Chronicle.QuestIndex, count = App.Chronicle.DiscoveredCount;
                 bool last = App.Chronicle.StoryBeatIndex + 1 == App.Chronicle.StoryBeatCount;
                 bool earns = quest.Reading != null;
@@ -1310,6 +1400,7 @@ namespace PathOfDawn.SmokeTests
                 + " ids=" + string.Join(",", capturedOpeningSets.OrderBy(key => key, StringComparer.Ordinal)));
             assertFieldPresentation();
             Assert.That(App.Chronicle.DiscoveredCount, Is.EqualTo(19));
+            Assert.That(capturedLampReply, Is.True);
             Assert.That(acquired.SetEquals(GospelChronicleCatalog.Readings.Select(reading => reading.Id)), Is.True);
             Assert.That(App.Actor.IsAdult, Is.True); Assert.That(App.Journey.LampEquipped, Is.True); AssertLamp(App.Actor);
             Assert.That(App.Save(false), Is.True); string finalSlot = App.ActiveSaveSlot; Vector3 finalPose = App.Player.Position;

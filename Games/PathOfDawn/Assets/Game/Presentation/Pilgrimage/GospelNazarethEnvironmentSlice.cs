@@ -11,7 +11,7 @@ namespace PathOfDawn.Presentation
     /// This component has no authority over story, actors, navigation or saved poses.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class GospelNazarethEnvironmentSlice : MonoBehaviour
+    public sealed partial class GospelNazarethEnvironmentSlice : MonoBehaviour
     {
         public bool Ready { get; private set; }
         public int AuthoredModels { get; private set; }
@@ -27,6 +27,7 @@ namespace PathOfDawn.Presentation
         readonly Dictionary<string, Material> sceneMaterials = new Dictionary<string, Material>();
         readonly List<Rect> reservations = new List<Rect> {
             new Rect(-25.5f, 2.7f, 8.2f, 3.7f),
+            new Rect(-24.65f, -1.60f, 3.05f, 1.74f),
             new Rect(-18.3f, 1.7f, 5.6f, 4.7f),
             new Rect(-8.4f, 2.3f, 5.8f, 4.8f),
             new Rect(-12.2f, 8.0f, 3.6f, 4.3f)
@@ -95,6 +96,7 @@ namespace PathOfDawn.Presentation
             BuildMarket(new Vector2(-15.5f, 4.0f), 4.0f, 2.3f, -7, linen, false);
             BuildMarket(new Vector2(-5.5f, 4.8f), 3.6f, 2.1f, 7, madder, true);
             DressDepartureGarden();
+            DressWorkingCourt();
             BuildLaundryCourt();
             PlantCourtyardEdges();
             FlushArchitecture();

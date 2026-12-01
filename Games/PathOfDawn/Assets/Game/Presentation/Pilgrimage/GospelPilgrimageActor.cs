@@ -238,7 +238,15 @@ namespace PathOfDawn.Presentation
             // A suspended clay lamp stays upright while its actual animated grip
             // moves. This does not adjust the physical character or saved pose.
             lamp.transform.rotation = Quaternion.Euler(0, character.FacingYaw, 0);
-            if (lampLight != null) lampLight.intensity = 1.18f + Mathf.Sin(Time.time * 10.5f) * .025f;
+            if (lampLight != null)
+            {
+                // A hand-held wick lights the nearby hand in daylight. It can light the
+                // face once the scene's daylight exposure falls away.
+                var sun = RenderSettings.sun;
+                float daylight = sun != null && sun.isActiveAndEnabled ? Mathf.InverseLerp(.25f, 1f, sun.intensity) : 0f;
+                float level = Mathf.Lerp(1.18f, .19f, daylight);
+                lampLight.intensity = level * (1f + Mathf.Sin(Time.time * 10.5f) * .022f);
+            }
         }
 
         static Bounds LocalMeshBounds(Transform root, Transform coordinates)

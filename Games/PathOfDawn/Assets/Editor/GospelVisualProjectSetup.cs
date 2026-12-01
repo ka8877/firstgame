@@ -16,7 +16,7 @@ namespace FirstGame.Editor
     /// <summary>PROPOSAL: validate prepared resources and existing Boot; never rebuild legacy actors/scene.</summary>
     public static class GospelVisualProjectSetup
     {
-        public const string Revision = "gospel-galilee-figure-2026-11-28";
+        public const string Revision = "gospel-nazareth-opening-2026-12-01";
         const string Boot = "Assets/Scenes/Boot.unity";
 
         public static void ValidateAndActivate()

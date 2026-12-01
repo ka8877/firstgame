@@ -88,6 +88,37 @@ namespace PathOfDawn.SmokeTests
                 foreach (string pose in new[] { "blink", "aa", "ih", "oh", "relaxed", "concerned", "happy" })
                     Assert.That(face.sharedMesh.GetBlendShapeIndex(pose), Is.GreaterThanOrEqualTo(0), id + " " + pose);
                 Assert.That(face.sharedMaterials[1].mainTexture, Is.Not.Null, id + " iris");
+                var eyeSlot = Array.FindIndex(face.sharedMaterials, m => m.name == id + " eyes");
+                var portraitWeights = face.sharedMesh.boneWeights;
+                var movingEyes = face.sharedMesh.GetTriangles(eyeSlot).Distinct()
+                    .Select(i => portraitWeights[i]).ToArray();
+                Assert.That(movingEyes.All(w => w.weight0 > .999f), Is.True,
+                    id + " corneas rotate rigidly inside the animated eyelids");
+                var portraitBones = face.bones;
+                var eyeBones = movingEyes.Select(w => portraitBones[w.boneIndex0]).Distinct().ToArray();
+                Assert.That(eyeBones.Select(b => b.name), Is.EquivalentTo(new[] { "Gaze L", "Gaze R" }));
+                Assert.That(eyeBones.All(b => b.parent == face.transform), Is.True, id);
+                Assert.That(Vector3.Distance(eyeBones[0].position, eyeBones[1].position), Is.InRange(.041f, .08f),
+                    id + " gaze pivots are at the fitted globes");
+                if (id != "JesusChild")
+                {
+                    // An adult's lower face surface reaches the garment itself.
+                    // If the skin is bound only to head/neck again, turning to a
+                    // speaker reopens a jagged gap above the clavicles.
+                    var contactBones = portraitBones.Select((bone, index) => new { bone, index })
+                        .Where(entry => entry.index >= 4 && clothes.bones.Contains(entry.bone))
+                        .Select(entry => entry.index).ToHashSet();
+                    var faceSkinSlot = Array.FindIndex(face.sharedMaterials, m => m.name == id + " skin");
+                    var contacts = face.sharedMesh.GetTriangles(faceSkinSlot).Distinct().Count(i =>
+                    {
+                        var weights = portraitWeights[i];
+                        return (weights.weight0 > .04f && contactBones.Contains(weights.boneIndex0))
+                            || (weights.weight1 > .04f && contactBones.Contains(weights.boneIndex1))
+                            || (weights.weight2 > .04f && contactBones.Contains(weights.boneIndex2))
+                            || (weights.weight3 > .04f && contactBones.Contains(weights.boneIndex3));
+                    });
+                    Assert.That(contacts, Is.GreaterThan(18), id + " forehead-to-collar skin contact");
+                }
                 Assert.That(clothes.sharedMaterials[0].mainTexture, Is.Not.Null, id + " woven repeat");
                 Assert.That(face.sharedMaterials.Any(material => material.name == id + " crown" && material.mainTexture), Is.True);
                 var garment = clothes.sharedMaterial;
@@ -127,6 +158,7 @@ namespace PathOfDawn.SmokeTests
             // This formerly problematic exploration orbit must not dictate the
             // dialogue camera, or be overwritten by the temporary composition.
             App.CameraRig.SetOrbit(137, 18); App.CameraRig.SetZoom(5.6f); App.CameraRig.Snap();
+            float fieldFov = App.SceneCamera.fieldOfView;
             yield return ReachCurrentPerson(); yield return AcceptCurrentPerson();
             yield return SmokeUi.WaitUntil(() => App.Player.IsGrounded && App.Player.Velocity.sqrMagnitude < .001f, 4,
                 "The traveler must finish its real ground contact before testing camera-only physical invariance.");
@@ -142,6 +174,7 @@ namespace PathOfDawn.SmokeTests
             App.ShowBible(); yield return null; yield return null;
             Assert.That(App.Ui.CurrentView, Is.EqualTo("bible"));
             Assert.That(App.CameraRig.ConversationTarget, Is.Null);
+            Assert.That(App.SceneCamera.fieldOfView, Is.EqualTo(fieldFov).Within(.001f));
             Assert.That(App.CameraRig.Yaw, Is.EqualTo(requestedYaw).Within(.001f));
             Assert.That(App.CameraRig.Zoom, Is.EqualTo(requestedZoom).Within(.001f));
             yield return Click("여정으로");
@@ -164,6 +197,14 @@ namespace PathOfDawn.SmokeTests
             Assert.That(Mathf.Abs(Mathf.DeltaAngle(App.Player.FacingYaw, facing)), Is.LessThan(.01f));
             Assert.That(Vector3.Distance(App.People.CurrentPerson.Position, maryPosition), Is.LessThan(.12f));
             yield return AssertCurrentPairDraws("mary-saved-dialogue-reloaded");
+            guard = 0;
+            while (App.Chronicle.QuestIndex == quest && guard++ < 40) yield return Click("이야기 계속");
+            Assert.That(guard, Is.LessThan(40));
+            if (App.Ui.CurrentView == "scripture-acquired") yield return Click("이야기 계속");
+            Assert.That(App.CameraRig.ConversationTarget, Is.Null);
+            Assert.That(App.SceneCamera.fieldOfView, Is.EqualTo(fieldFov).Within(.001f),
+                "Finishing the spoken encounter must restore the field lens.");
+
         }
 
         IEnumerator AssertCurrentPairDraws(string shot)
@@ -215,7 +256,7 @@ namespace PathOfDawn.SmokeTests
                 Assert.That(playerDraws && speakerDraws && observedPair, Is.True,
                     "Both real world actors must retain their draw flags during actual camera renders.");
                 Assert.That(rig.ConversationObstructionCount, Is.EqualTo(0));
-                Assert.That(camera.fieldOfView, Is.EqualTo(47).Within(.001f));
+                Assert.That(camera.fieldOfView, Is.EqualTo(39f).Within(.001f));
                 Assert.That(rig.IsSpeakerCloseup, Is.True);
                 AssertSpeakerFace(camera, speaker);
                 var gaze = owner.Player.Position - speaker.transform.position;

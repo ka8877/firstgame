@@ -25,7 +25,11 @@ Shader "FirstGame/Galilee/Olive grove"
    half grain=sin(crease*6.283)*saturate(1.-fwidth(crease)*2.);
    tint=SRGBToLinear(i.color.rgb)*(.97+.12*grain);
   #endif
-  half3 tone=.35+SampleSH(n)*.32+min(key.color,1.5)*wrap*.78*lerp(.68,1.,key.shadowAttenuation);
+  // Bark and foliage receive the same sky exposure. A constant fill leaves
+  // the olive yard as bright at moonrise as it is in the afternoon.
+  half3 sky=max(0,SampleSH(n));
+  half3 bounce=min(sky,.9)*.72 + .10*min(key.color,1.);
+  half3 tone=bounce+min(key.color,1.5)*wrap*.83*lerp(.55,1.,key.shadowAttenuation);
   return half4(MixFog(tint*tone*_Color.rgb,i.fog),1);
  }
  half4 Depth(Vary i):SV_Target{
