@@ -94,7 +94,8 @@ namespace PathOfDawn.SmokeTests
             string clip = line.resourcePath.Split('/').Last();
             const string number = @"[0-9]+\.[0-9]{3}";
             LogAssert.Expect(LogType.Log, new Regex("^GOSPEL_NATIVITY_NARRATION actual-start key=" + Regex.Escape(key)
-                + " clip=" + Regex.Escape(clip) + " textSha256=" + Regex.Escape(line.textSha256)
+                + " clip=" + Regex.Escape(clip) + " castVoice=" + Regex.Escape(line.castVoice)
+                + " castRole=" + Regex.Escape(line.castRole) + " textSha256=" + Regex.Escape(line.textSha256)
                 + " seconds=" + number + " sourceTime=" + number + " sourceGain=" + number + "$"));
             return voice.ObservedPlaybackCount;
         }

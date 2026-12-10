@@ -546,7 +546,7 @@ namespace PathOfDawn.Presentation
                 if (speakingView != null) speakingView.SetSpeaking(false);
                 speakingView = current;
             }
-            if (speakingView != null) speakingView.SetSpeaking(true, Chronicle.StoryVoiceKey);
+            if (speakingView != null) speakingView.SetRecordedSpeech(Voice.Source, Chronicle.StoryVoiceKey);
         }
 
         void StopSpeakingModel()

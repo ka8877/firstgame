@@ -225,7 +225,7 @@ namespace PathOfDawn.Presentation
             dialogue.gameObject.AddComponent<GospelUiMotion>();
             Rule(dialogue, 0, 23, 2, 150, new Color(.78f, .69f, .43f, .63f));
             var portrait = IllustratedPortrait(dialogue, "Illustrated story speaker portrait", IllustratedSpeakerIdentity(turn),
-                portraitAdult, 16, 8, 176, 196);
+                portraitAdult, 16, 8, 176, 196, new Rect(.08f, .19f, .84f, .81f));
             float left = portrait.Available ? 214 : 27;
             float width = 1136 - left - 27;
             var speaker = Text(dialogue, turn.Speaker, left, 17, width, 33, 25, Gold, TextAlignmentOptions.TopLeft, true);

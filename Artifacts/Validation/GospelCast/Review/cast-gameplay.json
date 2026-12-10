@@ -1,0 +1,83 @@
+{
+  "source": "Both picture and mixed system audio were recorded from actual browser sessions with normal keyboard/mouse controls. Selections are straight cuts with no re-dubbing or re-rendering.",
+  "originalSize": [
+    960,
+    540
+  ],
+  "encodedSize": [
+    960,
+    498
+  ],
+  "crop": [
+    0,
+    42,
+    960,
+    498
+  ],
+  "cropNote": "42 pixels trimmed equally across top of every original viewport to omit the desktop browser translation panel.",
+  "sources": {
+    "VisitLocalDesktop01": {
+      "sha256": "e4a5d00bc6312519ffe518be5913cd4242c92760cce49429a3f4077109b28380",
+      "bytes": 24989430
+    },
+    "StraightLocalDesktop02": {
+      "sha256": "ba0634b8e16d6924cf48e91ac187d87a151085975e5c6b07fc969e858a53ebd0",
+      "bytes": 8530553
+    }
+  },
+  "shots": [
+    {
+      "scene": "title",
+      "source": "VisitLocalDesktop01",
+      "starts": 1.2,
+      "duration": 2.6
+    },
+    {
+      "scene": "birth-road-bethlehem:1",
+      "speaker": "가브리엘",
+      "source": "VisitLocalDesktop01",
+      "starts": 149.70275,
+      "duration": 4.1,
+      "sourceSpeechOffset": 2.63,
+      "audioCorrelation": 0.6934268474578857
+    },
+    {
+      "scene": "birth-road-bethlehem:2",
+      "speaker": "마리아",
+      "source": "VisitLocalDesktop01",
+      "starts": 169.6715,
+      "duration": 3.29,
+      "sourceSpeechOffset": 1.96,
+      "audioCorrelation": 0.585930585861206
+    },
+    {
+      "scene": "birth-road-bethlehem:visit-elizabeth",
+      "speaker": "엘리사벳",
+      "source": "VisitLocalDesktop01",
+      "starts": 472.7,
+      "duration": 7.4399999999999995,
+      "sourceSpeechOffset": 0,
+      "audioCorrelation": 0.3971271216869354
+    },
+    {
+      "scene": "birth-road-bethlehem:visit-mary",
+      "speaker": "마리아",
+      "source": "VisitLocalDesktop01",
+      "starts": 507.21287499999994,
+      "duration": 3.8100310000000004,
+      "sourceSpeechOffset": 2.34,
+      "audioCorrelation": 0.49115943908691406
+    },
+    {
+      "scene": "nazareth-departure:0",
+      "speaker": "요셉",
+      "source": "StraightLocalDesktop02",
+      "starts": 61.467,
+      "duration": 4.450031,
+      "sourceSpeechOffset": 0,
+      "audioCorrelation": 0.5462146997451782
+    }
+  ],
+  "clipSha256": "2c00e576c94305e5d2058ee1e546fc0b446aa2156b4ea0bc435e7a974dc6bf8d",
+  "clipBytes": 1138922
+}

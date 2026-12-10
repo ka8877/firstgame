@@ -10,6 +10,7 @@ namespace PathOfDawn.Presentation
         GospelPilgrimageApp app;
         GospelNprCharacterView performer;
         GameObject hiddenTraveler;
+        GospelPortraitFocus portraitFocus;
         Vector3 position, forward, right;
 
         public void Prepare(GospelPilgrimageApp owner)
@@ -34,6 +35,9 @@ namespace PathOfDawn.Presentation
             performer = figure.AddComponent<GospelNprCharacterView>();
             performer.LoadModel("JesusAdult", GospelNprCharacterView.HeightFor("JesusAdult"), Color.white);
             performer.SetMotion(Vector3.zero, true, facing);
+            performer.SnapFacing(facing);
+            performer.SetExpressionCue(GospelNprCharacterView.ExpressionCue.Gentle);
+            portraitFocus = GospelPortraitFocus.Attach(figure.transform);
             Vector3 eyes = performer.EyePosition;
             performer.SetEyeline(eyes - forward * 2.2f - right * .65f - Vector3.up * .17f);
 
@@ -67,11 +71,15 @@ namespace PathOfDawn.Presentation
 
             var camera = app.SceneCamera;
             // Reserve the left side for the Korean title and menu at any aspect ratio.
-            // A nearly level full-length view gives the shoulders, head and sandals the same perspective.
-            float distance = performer.StandingHeight / (1.64f * Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * .5f));
-            float halfWidth = distance * Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * .5f) * camera.aspect;
-            Vector3 focus = position + Vector3.up * (performer.StandingHeight * .5f) - right * (halfWidth * .40f);
-            Vector3 eye = focus - forward * distance + Vector3.up * .055f;
+            // Knee-up portrait: the face reads at phone resolution while the
+            // mantle, waist and hands remain in view beside the menu.
+            float height = performer.StandingHeight;
+            float halfFrame = height * .385f;
+            float distance = halfFrame / Mathf.Tan(camera.fieldOfView * Mathf.Deg2Rad * .5f);
+            float halfWidth = halfFrame * camera.aspect;
+            Vector3 focus = position + Vector3.up * (height * .675f) - right * (halfWidth * .40f);
+            Vector3 eye = focus - forward * distance + Vector3.up * .12f;
+            portraitFocus.FocusAt(distance);
             camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(focus - eye, Vector3.up));
         }
     }

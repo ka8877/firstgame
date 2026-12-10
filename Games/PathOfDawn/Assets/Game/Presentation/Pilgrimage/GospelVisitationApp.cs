@@ -142,6 +142,7 @@ namespace PathOfDawn.Presentation
         void SetVisitCamera(Vector3 eye, Vector3 focus, float lens)
         {
             framedBeat = null;
+            portraitFocus?.Clear();
             cameraView.fieldOfView = lens;
             cameraView.transform.position = content.TransformPoint(eye);
             cameraView.transform.LookAt(content.TransformPoint(focus), Vector3.up);

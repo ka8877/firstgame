@@ -1,0 +1,952 @@
+{
+  "asr": "Systran/faster-whisper-small",
+  "revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "modelSha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+  "language": "ko",
+  "decoder": "int8 CPU, beam 5, no prompt",
+  "decodedClips": 47,
+  "weightedCharacterErrorRate": 0.054,
+  "passed": true,
+  "lines": [
+    {
+      "key": "birth-road-bethlehem:1",
+      "speaker": "가브리엘",
+      "castVoice": "M4",
+      "sha256": "1cffb899057527f22c285e6638439c1b048194f2d6a486d9e0dc769bef39a39b",
+      "seconds": 13.5,
+      "expected": "마리아여, 두려워하지 마라. 네가 아들을 낳을 것이니 그 이름을 예수라 하여라. 그분은 지극히 높으신 이의 아들이라 불릴 것이며, 그 나라는 끝이 없을 것이다.",
+      "transcript": "말이아요 두려워하지마라 내가 아들을 낳을 것이니 그 이름을 예수라 하여라 그분은 지극히 높으신 이에 아들이라 불릴 것이며 그나라는 끝이 없을 것이다",
+      "edits": 5,
+      "characters": 62,
+      "characterErrorRate": 0.0806,
+      "pitchHzP10P50P90": [
+        98.0,
+        122.1,
+        148.4
+      ],
+      "rmsDb": -17.97,
+      "peakDb": -2.7,
+      "passed": true
+    },
+    {
+      "key": "birth-road-bethlehem:2",
+      "speaker": "마리아",
+      "castVoice": "F1",
+      "sha256": "f33684f3bbb7f8ac5c167ea77f8a1f9905ab61e9502c2ffe4933675f1b095a63",
+      "seconds": 5.2,
+      "expected": "저는 주의 여종입니다. 말씀하신 대로 제게 이루어지기를 바랍니다.",
+      "transcript": "저는 주의여종입니다. 말씀하신 대로 제게 이루어지기를 바랍니다.",
+      "edits": 0,
+      "characters": 27,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        155.3,
+        183.9,
+        216.2
+      ],
+      "rmsDb": -18.01,
+      "peakDb": -4.0,
+      "passed": true
+    },
+    {
+      "key": "birth-road-bethlehem:5",
+      "speaker": "주의 사자",
+      "castVoice": "M4",
+      "sha256": "8b37734842342a448eafc0cfe4c48fd9f7d62a01eb1f6218b606cb88c4d0b815",
+      "seconds": 13.8,
+      "expected": "다윗의 자손 요셉아, 마리아를 맞아들이기를 두려워하지 마라. 그에게 잉태된 이는 성령으로 된 것이다. 아들의 이름을 예수라 하여라. 그가 자기 백성을 죄에서 구원할 것이다.",
+      "transcript": "다윗의 자손 요세바. 마리아를 맞아들이기를 두려워하지 마라. 그에게 인퇴된 인은 성령으로 된 것이다. 아들의 이름을 예술하여라. 그가 자기 백성을 죄해서 구원할 것이다.",
+      "edits": 9,
+      "characters": 69,
+      "characterErrorRate": 0.1304,
+      "pitchHzP10P50P90": [
+        98.8,
+        119.4,
+        140.6
+      ],
+      "rmsDb": -18.14,
+      "peakDb": -1.94,
+      "passed": true
+    },
+    {
+      "key": "birth-road-bethlehem:6",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "31901879390577d87807299f75636266081fde713cf6ed56e87c079630ba5309",
+      "seconds": 5.8,
+      "expected": "요셉은 잠에서 깨어 주의 사자가 분부한 대로 마리아를 아내로 맞아들였습니다.",
+      "transcript": "요샵은 잠에서 깨어 주의 사자가 분부한 대로 마리아를 아내로 맞아드렸습니다.",
+      "edits": 3,
+      "characters": 32,
+      "characterErrorRate": 0.0938,
+      "pitchHzP10P50P90": [
+        141.6,
+        175.8,
+        246.2
+      ],
+      "rmsDb": -18.18,
+      "peakDb": -4.95,
+      "passed": true
+    },
+    {
+      "key": "birth-birth-manger:0",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "da1e64b7efe8b74b7d251c855f5797268af282e41aa5564e16db96be14c805d4",
+      "seconds": 5.9,
+      "expected": "베들레헴에서 마리아가 해산할 날이 찼습니다. 마리아는 첫아들을 낳았습니다.",
+      "transcript": "배들레햄에서 마리아가 해산할 날이 찼습니다. 마리아는 처사들을 나왔습니다.",
+      "edits": 6,
+      "characters": 32,
+      "characterErrorRate": 0.1875,
+      "pitchHzP10P50P90": [
+        139.1,
+        192.8,
+        271.2
+      ],
+      "rmsDb": -18.04,
+      "peakDb": -4.85,
+      "passed": true
+    },
+    {
+      "key": "birth-birth-manger:1",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "2ed63e1e6dbaa3219389fe851ad07b0028929396a9a7bc545e745f9ab973a8e8",
+      "seconds": 6.4,
+      "expected": "사관에는 머물 곳이 없었습니다. 마리아는 아기를 강보로 싸서 구유에 뉘었습니다.",
+      "transcript": "사관에는 머물 곳이 없었습니다. 마리아는 아기를 강보로 싸서 구유에 뉘었습니다.",
+      "edits": 0,
+      "characters": 33,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        136.8,
+        173.0,
+        228.6
+      ],
+      "rmsDb": -17.79,
+      "peakDb": -4.22,
+      "passed": true
+    },
+    {
+      "key": "birth-night-shepherds:0",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "ce0a6f2d857366f6688ee8317e0753f8fa76620c8f8608e8828fedb3222dbcf5",
+      "seconds": 10.4,
+      "expected": "그 지경에는 목자들이 있었습니다. 그들은 밖에서 밤을 지새우며 양 떼를 지키고 있었습니다. 일하던 그 밤, 뜻밖의 만남이 찾아옵니다.",
+      "transcript": "그 지경에는 목자들이 있었습니다. 그들은 밖에서 밤을 지세우며 양대를 지키고 있었습니다. 일하던 그 밤 뜻밖의 만남이 찾아옵니다.",
+      "edits": 2,
+      "characters": 53,
+      "characterErrorRate": 0.0377,
+      "pitchHzP10P50P90": [
+        135.0,
+        179.8,
+        231.9
+      ],
+      "rmsDb": -17.33,
+      "peakDb": -3.17,
+      "passed": true
+    },
+    {
+      "key": "birth-birth-good-news:1",
+      "speaker": "천사",
+      "castVoice": "M4",
+      "sha256": "9fafe3454d1ac6c7fcef1932736384cb1150e5ea3541623c671c19d2e5cef042",
+      "seconds": 7.5,
+      "expected": "무서워 말라 보라 내가 온 백성에게 미칠 큰 기쁨의 좋은 소식을 너희에게 전하노라",
+      "transcript": "무서워 말라. 보라. 내가 온 백성에게 미칠 큰 기쁨의 좋은 소식을 너희에게 전하노라.",
+      "edits": 0,
+      "characters": 33,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        94.8,
+        114.3,
+        137.9
+      ],
+      "rmsDb": -17.76,
+      "peakDb": -2.39,
+      "passed": true
+    },
+    {
+      "key": "birth-birth-good-news:2",
+      "speaker": "천사",
+      "castVoice": "M4",
+      "sha256": "3e3b2d1a8b854a7b829d775117c6dd1cbb43d361f0f06321a697982a8db94a03",
+      "seconds": 6.40003125,
+      "expected": "오늘날 다윗의 동네에 너희를 위하여 구주가 나셨으니 곧 그리스도 주시니라",
+      "transcript": "오늘날 다윗의 동네에 너희를 위하여 구주가 나셨으니 곧 그리스도 주신이라",
+      "edits": 2,
+      "characters": 31,
+      "characterErrorRate": 0.0645,
+      "pitchHzP10P50P90": [
+        104.2,
+        131.1,
+        153.8
+      ],
+      "rmsDb": -18.94,
+      "peakDb": -2.37,
+      "passed": true
+    },
+    {
+      "key": "birth-birth-good-news:3",
+      "speaker": "천사",
+      "castVoice": "M4",
+      "sha256": "2ba1ca5a224959d3eda3c96d3de64c4027b4d2f1305388404cf6eb9a9f082c76",
+      "seconds": 6.4,
+      "expected": "강보에 싸여 구유에 누인 아기를 찾을 것이다. 그것이 너희에게 표적이 될 것이다.",
+      "transcript": "강보에 쌓여 구유해 누인 아기를 찾을 것이다. 그것이 너희에게 표적이 될 것이다.",
+      "edits": 2,
+      "characters": 32,
+      "characterErrorRate": 0.0625,
+      "pitchHzP10P50P90": [
+        100.1,
+        129.0,
+        152.4
+      ],
+      "rmsDb": -18.03,
+      "peakDb": -2.19,
+      "passed": true
+    },
+    {
+      "key": "birth-birth-good-news:4",
+      "speaker": "천군",
+      "castVoice": "M1",
+      "sha256": "1f1b415375ba0b6300b26dbd319473f6bf74bf33820f6eadb2626b3aa0fdc3db",
+      "seconds": 6.70003125,
+      "expected": "지극히 높은 곳에서는 하나님께 영광! 땅에서는 하나님이 기뻐하시는 사람들에게 평화!",
+      "transcript": "지극히 높은 곳에서는 하나님께 영광 땅에서는 하나님이 기뻐하시는 사람들에게 평화",
+      "edits": 0,
+      "characters": 35,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        125.0,
+        149.5,
+        183.9
+      ],
+      "rmsDb": -18.14,
+      "peakDb": -1.39,
+      "passed": true
+    },
+    {
+      "key": "birth-manger-witnesses:0",
+      "speaker": "목자들",
+      "castVoice": "M1",
+      "sha256": "965a6ee22826881b595b3ab0b420f83a551a07dfc6122000968332fe2da7c47c",
+      "seconds": 5.5,
+      "expected": "이제 베들레헴까지 가서 주께서 우리에게 알리신바 이 이루어진 일을 보자",
+      "transcript": "이제 배들레 햄까지 가서 죽게서 우리에게 알리심바 이 이루어진 일을 보자",
+      "edits": 5,
+      "characters": 30,
+      "characterErrorRate": 0.1667,
+      "pitchHzP10P50P90": [
+        117.6,
+        142.9,
+        168.4
+      ],
+      "rmsDb": -18.36,
+      "peakDb": -2.26,
+      "passed": true
+    },
+    {
+      "key": "birth-birth-remembered:0",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "84fa6c4cd572fc0743fd02a357b2aaeb300c16cf05e65a2686b1a75aae5bc25e",
+      "seconds": 10.4,
+      "expected": "마리아는 이 모든 말을 마음에 지키어 생각했습니다. 찾아온 사람들의 말과 아기의 모습을 서둘러 지나치지 않고, 마음에 두었습니다.",
+      "transcript": "마리아는 이 모든 말을 마음에 지키어 생각했습니다. 찾아온 사람들의 말과 아기의 모습을 서둘러 지나치지 않고 마음에 두었습니다.",
+      "edits": 0,
+      "characters": 53,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        142.7,
+        177.8,
+        250.4
+      ],
+      "rmsDb": -18.85,
+      "peakDb": -5.69,
+      "passed": true
+    },
+    {
+      "key": "birth-name-jesus:0",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "e072c57093ecae7c1e0a8dae3602d2ad091b4bf2afb1125ab5a4a12609405729",
+      "seconds": 7.90003125,
+      "expected": "할례할 팔 일이 되었습니다. 아기의 이름을 예수라 하였습니다. 수태하기 전에 천사가 일러 준 이름입니다.",
+      "transcript": "할레알 8일이 되었습니다. 아기의 이름을 예술화 하였습니다. 수태하기 전에 천사가 일러준 이름입니다.",
+      "edits": 5,
+      "characters": 42,
+      "characterErrorRate": 0.119,
+      "pitchHzP10P50P90": [
+        135.6,
+        179.8,
+        271.2
+      ],
+      "rmsDb": -17.74,
+      "peakDb": -5.05,
+      "passed": true
+    },
+    {
+      "key": "birth-temple-dedication:0",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "38e4ed30399a7146b2c0adc2a06fe10470f1bc8641485228f8e7c34ebba35a7f",
+      "seconds": 6.50003125,
+      "expected": "모세의 법대로 결례의 날이 차자, 부모는 아기를 데리고 예루살렘으로 올라갔습니다.",
+      "transcript": "모세의 법대로 결례의 날이 찾아 부모는 아기를 데리고 예루살렘으로 올라갔습니다.",
+      "edits": 2,
+      "characters": 34,
+      "characterErrorRate": 0.0588,
+      "pitchHzP10P50P90": [
+        136.8,
+        173.9,
+        228.6
+      ],
+      "rmsDb": -17.75,
+      "peakDb": -3.54,
+      "passed": true
+    },
+    {
+      "key": "birth-simeon-peace:2",
+      "speaker": "시므온",
+      "castVoice": "M5",
+      "sha256": "95d3dbc0489d59b457269fc84dacb16904cd70153e4b681b882b96bb54b7a504",
+      "seconds": 5.7,
+      "expected": "주재여 이제는 말씀하신대로 종을 평안히 놓아 주시는도다",
+      "transcript": "주제여 이제는 말씀하신 대로 종을 평안히 놓아 주시는 도다.",
+      "edits": 1,
+      "characters": 24,
+      "characterErrorRate": 0.0417,
+      "pitchHzP10P50P90": [
+        76.2,
+        95.2,
+        122.1
+      ],
+      "rmsDb": -17.01,
+      "peakDb": -3.4,
+      "passed": true
+    },
+    {
+      "key": "birth-simeon-peace:3",
+      "speaker": "시므온",
+      "castVoice": "M5",
+      "sha256": "47507970f13f09f99faca1e0ddf88695486ac6d941d85ad1c3687cbac10c5224",
+      "seconds": 3.0200625,
+      "expected": "내 눈이 주의 구원을 보았사오니",
+      "transcript": "내 눈이 주위 구원을 보았사오니",
+      "edits": 1,
+      "characters": 13,
+      "characterErrorRate": 0.0769,
+      "pitchHzP10P50P90": [
+        74.9,
+        101.9,
+        108.7
+      ],
+      "rmsDb": -16.97,
+      "peakDb": -2.05,
+      "passed": true
+    },
+    {
+      "key": "birth-simeon-peace:5",
+      "speaker": "시므온",
+      "castVoice": "M5",
+      "sha256": "ee6035a53858119e23a73468987c061e0f54b2d9ccf4d5f05fc5ef72e5549083",
+      "seconds": 5.5,
+      "expected": "이방을 비추는 빛이요 주의 백성 이스라엘의 영광이니이다",
+      "transcript": "이방을 비추는 빛이요. 주의 백성 이스라엘의 영광인이다.",
+      "edits": 2,
+      "characters": 24,
+      "characterErrorRate": 0.0833,
+      "pitchHzP10P50P90": [
+        76.6,
+        90.9,
+        107.2
+      ],
+      "rmsDb": -18.09,
+      "peakDb": -2.43,
+      "passed": true
+    },
+    {
+      "key": "birth-anna-thanksgiving:1",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "9e3cd02701c1ca89e7db3bc52dd2637d94f8080453e3a6696eb9ef4b2e36d9ae",
+      "seconds": 10.3,
+      "expected": "안나는 마침 그때에 나아와 하나님께 감사했습니다. 그리고 예루살렘의 구속을 바라는 모든 사람에게 이 아기에 대하여 말했습니다.",
+      "transcript": "안 나는 마침 그때의 나아와 하나님께 감사했습니다. 그리고 예루살렘의 구속을 바라는 모든 사람에게 이 아기에 대하여 말했습니다.",
+      "edits": 1,
+      "characters": 53,
+      "characterErrorRate": 0.0189,
+      "pitchHzP10P50P90": [
+        134.5,
+        167.5,
+        228.6
+      ],
+      "rmsDb": -18.08,
+      "peakDb": -4.53,
+      "passed": true
+    },
+    {
+      "key": "birth-nazareth-growth:0",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "738f1c336bc3aef236a8a9f015f1e73caa51ea86170569af34e41f2df3d4b495",
+      "seconds": 6.40003125,
+      "expected": "동방에서 온 박사들이 아기와 마리아가 있는 집에 들어가 경배하고 예물을 드렸습니다.",
+      "transcript": "동방에서 온 박사들이 아기와 마리아가 있는 집에 들어가 경배하고 예물을 드렸습니다.",
+      "edits": 0,
+      "characters": 35,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        142.9,
+        173.9,
+        220.4
+      ],
+      "rmsDb": -17.99,
+      "peakDb": -4.36,
+      "passed": true
+    },
+    {
+      "key": "birth-nazareth-growth:3",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "4eada0dce6e805062803bbc18490a7217b36b400a0826493a5812e8260025378",
+      "seconds": 12.0,
+      "expected": "헤롯이 죽은 뒤, 요셉은 아기와 그 어머니를 데리고 돌아옵니다. 유대로 가기를 두려워한 그는 꿈의 지시를 따라 갈릴리로 물러가 나사렛에 살았습니다.",
+      "transcript": "헤로시 죽은 뒤 요샵은 아기와 그 어머니를 데리고 돌아옵니다. 유대로 가기를 두려워한 그는 꿈의 지시를 따라 갈릴리로 물러가 나사렛에 살았습니다.",
+      "edits": 3,
+      "characters": 60,
+      "characterErrorRate": 0.05,
+      "pitchHzP10P50P90": [
+        139.1,
+        179.8,
+        246.2
+      ],
+      "rmsDb": -17.86,
+      "peakDb": -2.63,
+      "passed": true
+    },
+    {
+      "key": "birth-nazareth-growth:4",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "8fbf86a1c757efe33a8ee78d2e6e0ee0b71b43e795e2b0e00dc1cf40aad91ad5",
+      "seconds": 7.2,
+      "expected": "나사렛에서 아기가 자라며 강하여지고 지혜가 충족했습니다. 하나님의 은혜가 그 위에 있었습니다.",
+      "transcript": "나살렛에서 아기가 자라며 강아여지고 지혜가 충족했습니다. 하나님의 은혜가 그 위에 있었습니다.",
+      "edits": 2,
+      "characters": 40,
+      "characterErrorRate": 0.05,
+      "pitchHzP10P50P90": [
+        135.6,
+        164.9,
+        262.3
+      ],
+      "rmsDb": -17.31,
+      "peakDb": -4.66,
+      "passed": true
+    },
+    {
+      "key": "birth-road-bethlehem:0",
+      "speaker": "이야기",
+      "castVoice": "F3",
+      "sha256": "53089beebc2c0fdb5d7ebcf7fe7d6b5a92d0e6539cafa2302a36fd6be8e062a6",
+      "seconds": 6.3,
+      "expected": "갈릴리 나사렛. 마리아는 다윗의 집안 사람 요셉과 정혼한 처녀였습니다.",
+      "transcript": "갈릴리 나사렛 마리아는 다윗의 집안 사람 요셉과 정원한 천여였습니다.",
+      "edits": 3,
+      "characters": 29,
+      "characterErrorRate": 0.1034,
+      "pitchHzP10P50P90": [
+        143.5,
+        195.1,
+        264.5
+      ],
+      "rmsDb": -17.97,
+      "peakDb": -5.46,
+      "passed": true
+    },
+    {
+      "key": "parents-reunite:0",
+      "speaker": "마리아",
+      "castVoice": "F1",
+      "sha256": "75044f16ec10c5df40dbbc55527c853bc71204a5c7bd5300e195c48703c5b092",
+      "seconds": 7.6,
+      "expected": "아이야 어찌하여 우리에게 이렇게 하였느냐 보라 네 아버지와 내가 근심하여 너를 찾았노라",
+      "transcript": "아이야, 어찌하여 우리에게 이렇게 하였느냐? 보라, 내 아버지와 내가 근심하여 너를 찾았노라.",
+      "edits": 1,
+      "characters": 37,
+      "characterErrorRate": 0.027,
+      "pitchHzP10P50P90": [
+        161.6,
+        177.8,
+        205.1
+      ],
+      "rmsDb": -18.0,
+      "peakDb": -3.95,
+      "passed": true
+    },
+    {
+      "key": "parents-reunite:1",
+      "speaker": "예수님",
+      "castVoice": "M1",
+      "sha256": "ddcce4b4335157cc6efe8687efaaf6992f6ff9b135c86b1267bf3621a13309e9",
+      "seconds": 6.1,
+      "expected": "어찌하여 나를 찾으셨나이까 내가 내 아버지 집에 있어야 될 줄을 알지 못하셨나이까",
+      "transcript": "어찌하여 나를 찾으셨나이까? 내가 내 아버지 집에 있어야 될 줄을 알지 못하셨나이까?",
+      "edits": 0,
+      "characters": 34,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        116.8,
+        148.1,
+        173.9
+      ],
+      "rmsDb": -18.27,
+      "peakDb": -2.07,
+      "passed": true
+    },
+    {
+      "key": "baptism-request:0",
+      "speaker": "세례 요한",
+      "castVoice": "M2",
+      "sha256": "25e0168c72369a402cd0d0378028b3b9cbab50bdc641dc32f712298e0aff4a9a",
+      "seconds": 5.0,
+      "expected": "내가 당신에게 세례를 받아야 할 터인데 당신이 내게로 오시나이까",
+      "transcript": "내가 당신에게 세례를 받아야 할 터 인데 당신이 내게로 오시나니까",
+      "edits": 1,
+      "characters": 27,
+      "characterErrorRate": 0.037,
+      "pitchHzP10P50P90": [
+        79.2,
+        91.2,
+        99.1
+      ],
+      "rmsDb": -18.79,
+      "peakDb": -2.18,
+      "passed": true
+    },
+    {
+      "key": "baptism-request:1",
+      "speaker": "예수님",
+      "castVoice": "M3",
+      "sha256": "56fb03957135d98ffe07596549864d08a31e7c62d604c915bbd89ab7e69229a4",
+      "seconds": 5.2,
+      "expected": "이제 허락하라 우리가 이와 같이 하여 모든 의를 이루는 것이 합당하니라",
+      "transcript": "이제 허락하라. 우리가 이와 같이 하여 모든 일을 이루는 것이 합당하니라.",
+      "edits": 2,
+      "characters": 29,
+      "characterErrorRate": 0.069,
+      "pitchHzP10P50P90": [
+        93.0,
+        101.9,
+        111.9
+      ],
+      "rmsDb": -17.16,
+      "peakDb": -1.91,
+      "passed": true
+    },
+    {
+      "key": "baptism-water:1",
+      "speaker": "하늘에서 들린 소리",
+      "castVoice": "M5",
+      "sha256": "f1bdb6d360aa9dde6d39977c9613d0a081d5fd39c2632971f69bfb59f030faa9",
+      "seconds": 4.0,
+      "expected": "이는 내 사랑하는 아들이요 내 기뻐하는 자라",
+      "transcript": "이는 내 사랑하는 아들이요. 내 기뻐하는 자라.",
+      "edits": 0,
+      "characters": 18,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        78.0,
+        97.0,
+        107.4
+      ],
+      "rmsDb": -17.39,
+      "peakDb": -2.25,
+      "passed": true
+    },
+    {
+      "key": "birth-road-bethlehem:9",
+      "speaker": "요셉",
+      "castVoice": "M2",
+      "sha256": "037409991bd8d4a1aca4baa9bea1cec349d5a7ac541b2f3e6384b75febe25a79",
+      "seconds": 3.3286875,
+      "expected": "베들레헴으로 가야 하오. 함께 길을 떠납시다.",
+      "transcript": "베들레 햄으로 가야 하오 함께 길을 떠납시다",
+      "edits": 1,
+      "characters": 18,
+      "characterErrorRate": 0.0556,
+      "pitchHzP10P50P90": [
+        82.1,
+        90.9,
+        98.8
+      ],
+      "rmsDb": -18.48,
+      "peakDb": -1.88,
+      "passed": true
+    },
+    {
+      "key": "birth-birth-manger:2",
+      "speaker": "마리아",
+      "castVoice": "F1",
+      "sha256": "88eebcbf7776e71756ee0e36938b2cf747bfb2ed1e454b488b7683845c6121d3",
+      "seconds": 4.8,
+      "expected": "이 작은 아기를 품에 안고, 조심스럽게 강보로 감싸겠어요.",
+      "transcript": "이 작은 아기를 품에 안고 조심스럽게 강보로 감싸겠어요.",
+      "edits": 0,
+      "characters": 23,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        158.3,
+        190.5,
+        242.4
+      ],
+      "rmsDb": -18.01,
+      "peakDb": -3.67,
+      "passed": true
+    },
+    {
+      "key": "birth-night-shepherds:2",
+      "speaker": "목자",
+      "castVoice": "M1",
+      "sha256": "2fadada59fed956ea5d798ff935c3e4c61d3c45a29fd973efb6761c1ddf5ef10",
+      "seconds": 3.0515,
+      "expected": "저 빛을 보아! 무슨 일이 일어난 걸까?",
+      "transcript": "저 빛을 보아 무슨 일이 일어나는 걸까?",
+      "edits": 2,
+      "characters": 14,
+      "characterErrorRate": 0.1429,
+      "pitchHzP10P50P90": [
+        104.1,
+        135.6,
+        183.9
+      ],
+      "rmsDb": -18.35,
+      "peakDb": -1.74,
+      "passed": true
+    },
+    {
+      "key": "birth-birth-remembered:2",
+      "speaker": "마리아",
+      "castVoice": "F1",
+      "sha256": "13a9e6fae9519cd18c7021c049425adcaf2ff935db9b3fee01cc228975698bcd",
+      "seconds": 3.13446875,
+      "expected": "오늘 들은 말들을 오래 마음에 간직하겠어요.",
+      "transcript": "오늘 들은 말들을 오래 마음에 간직하겠어요.",
+      "edits": 0,
+      "characters": 18,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        162.6,
+        186.0,
+        207.8
+      ],
+      "rmsDb": -17.49,
+      "peakDb": -5.15,
+      "passed": true
+    },
+    {
+      "key": "birth-name-jesus:1",
+      "speaker": "요셉",
+      "castVoice": "M2",
+      "sha256": "9cdd05431570dfefcee92b2f8d0239788e31fdc1fe601884dc83c10b1e9014ba",
+      "seconds": 2.13734375,
+      "expected": "이 아기의 이름을 예수라 하겠소.",
+      "transcript": "이 아기의 이름을 예술화하겠어",
+      "edits": 3,
+      "characters": 13,
+      "characterErrorRate": 0.2308,
+      "pitchHzP10P50P90": [
+        78.1,
+        87.9,
+        102.3
+      ],
+      "rmsDb": -20.18,
+      "peakDb": -2.59,
+      "passed": true
+    },
+    {
+      "key": "birth-temple-dedication:3",
+      "speaker": "요셉",
+      "castVoice": "M2",
+      "sha256": "884358123befe82fbec790636699791d0a0a928ed3e3bec4c221835f588e005c",
+      "seconds": 4.70003125,
+      "expected": "아기를 데리고 성전으로 갑시다. 율법에 기록된 대로 행해야겠소.",
+      "transcript": "아기를 데리고 성전으로 갑시다. 율법에 기록된 대로 행해야겠어.",
+      "edits": 1,
+      "characters": 26,
+      "characterErrorRate": 0.0385,
+      "pitchHzP10P50P90": [
+        96.9,
+        109.6,
+        123.9
+      ],
+      "rmsDb": -18.47,
+      "peakDb": -1.82,
+      "passed": true
+    },
+    {
+      "key": "birth-simeon-peace:4",
+      "speaker": "시므온",
+      "castVoice": "M5",
+      "sha256": "c97f0f896f76e54a1a90ece5d004e7783e5c6de6e062ef6b1ea4b6282b8b0ab1",
+      "seconds": 2.96075,
+      "expected": "이는 만민 앞에 예비하신 것이요",
+      "transcript": "이는 만민 앞에 예비하신 것이오.",
+      "edits": 1,
+      "characters": 13,
+      "characterErrorRate": 0.0769,
+      "pitchHzP10P50P90": [
+        84.2,
+        97.6,
+        119.4
+      ],
+      "rmsDb": -17.33,
+      "peakDb": -4.61,
+      "passed": true
+    },
+    {
+      "key": "nazareth-departure:0",
+      "speaker": "요셉",
+      "castVoice": "M2",
+      "sha256": "239f3e1ccae3c16e9b96c1a0ded16d07e0b29003acd0bf3d535a4f866d19beee",
+      "seconds": 4.40003125,
+      "expected": "유월절 길을 떠날 채비가 되었니? 예루살렘까지 함께 가자.",
+      "transcript": "6월절 길을 떠날 채비가 되었니 예루살렘까지 함께 가자",
+      "edits": 1,
+      "characters": 23,
+      "characterErrorRate": 0.0435,
+      "pitchHzP10P50P90": [
+        76.8,
+        92.5,
+        104.3
+      ],
+      "rmsDb": -18.36,
+      "peakDb": -2.06,
+      "passed": true
+    },
+    {
+      "key": "nazareth-departure:1",
+      "speaker": "요셉",
+      "castVoice": "M2",
+      "sha256": "cb14093a2120171851602adab82c318a3759f48ca56b0a346a8b7dd51e1f652d",
+      "seconds": 4.50003125,
+      "expected": "샘가에 마리아가 기다리고 있단다. 먼저 가서 만나 보렴.",
+      "transcript": "셈가의 마리아가 기다리고 있단다. 먼저 가서 만나보렴.",
+      "edits": 2,
+      "characters": 22,
+      "characterErrorRate": 0.0909,
+      "pitchHzP10P50P90": [
+        78.9,
+        92.5,
+        117.0
+      ],
+      "rmsDb": -19.04,
+      "peakDb": -2.0,
+      "passed": true
+    },
+    {
+      "key": "pilgrim-spring:0",
+      "speaker": "마리아",
+      "castVoice": "F1",
+      "sha256": "5bba7d546b22e2e1a5f009075aab459632d77166661f247cbcd0268aff9f13cf",
+      "seconds": 4.1,
+      "expected": "왔구나. 유월절을 지키러 예루살렘으로 올라가자.",
+      "transcript": "왁구나 6월절을 지키러 예루살렘으로 올라가자",
+      "edits": 2,
+      "characters": 20,
+      "characterErrorRate": 0.1,
+      "pitchHzP10P50P90": [
+        161.6,
+        190.5,
+        246.5
+      ],
+      "rmsDb": -17.81,
+      "peakDb": -2.75,
+      "passed": true
+    },
+    {
+      "key": "pilgrim-spring:1",
+      "speaker": "마리아",
+      "castVoice": "F1",
+      "sha256": "34e8778583e6a1132104b82925aea2f54057244f08336d7bdc60292839796db7",
+      "seconds": 3.8583125,
+      "expected": "이 길을 따라 성전 뜰로 가자. 내 곁으로 오렴.",
+      "transcript": "이 길을 따라 성전들로 가자 내 곁으로 오렴",
+      "edits": 1,
+      "characters": 17,
+      "characterErrorRate": 0.0588,
+      "pitchHzP10P50P90": [
+        163.3,
+        181.8,
+        222.2
+      ],
+      "rmsDb": -17.62,
+      "peakDb": -2.03,
+      "passed": true
+    },
+    {
+      "key": "festival-courtyard:0",
+      "speaker": "성전 길잡이",
+      "castVoice": "M3",
+      "sha256": "95a0b1f740f183344368aa51eda374d6b7004ea3713777ed256580e3483df49b",
+      "seconds": 3.698,
+      "expected": "유월절을 지키러 오셨군요. 성전 뜰은 이쪽입니다.",
+      "transcript": "6월절을 지키러 오셨군요 성전 뜰은 이쪽입니다",
+      "edits": 1,
+      "characters": 20,
+      "characterErrorRate": 0.05,
+      "pitchHzP10P50P90": [
+        81.6,
+        101.6,
+        127.9
+      ],
+      "rmsDb": -17.89,
+      "peakDb": -2.94,
+      "passed": true
+    },
+    {
+      "key": "listening-court:0",
+      "speaker": "성전의 선생",
+      "castVoice": "M5",
+      "sha256": "98b28a27766c92c0a4ebce611e010ca3bf78f7588630363e5232690197bc4a72",
+      "seconds": 4.6,
+      "expected": "이야기를 듣고 싶으냐? 안쪽에 선생들이 모여 있단다.",
+      "transcript": "이야기를 듣고 싶으냐 안쪽에 선생들이 모여 있단다.",
+      "edits": 0,
+      "characters": 21,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        76.4,
+        97.0,
+        106.7
+      ],
+      "rmsDb": -17.28,
+      "peakDb": -2.07,
+      "passed": true
+    },
+    {
+      "key": "listening-court:1",
+      "speaker": "성전의 선생",
+      "castVoice": "M5",
+      "sha256": "97d412f412d951adedbe88377a0b21c5361776cb5cf5a363eb66b32b42be6c99",
+      "seconds": 4.8,
+      "expected": "회랑을 따라 들어오렴. 함께 앉을 자리가 있단다.",
+      "transcript": "회랑을 따라 들어오렴 함께 앉을 질 자리가 있단다.",
+      "edits": 1,
+      "characters": 19,
+      "characterErrorRate": 0.0526,
+      "pitchHzP10P50P90": [
+        77.7,
+        86.0,
+        126.6
+      ],
+      "rmsDb": -17.7,
+      "peakDb": -1.92,
+      "passed": true
+    },
+    {
+      "key": "teachers-circle:1",
+      "speaker": "율법 선생",
+      "castVoice": "M2",
+      "sha256": "aa18ee48674e7ed414b2b1682ce3f3138663bf327bcc7b388b0d9a7d442760fa",
+      "seconds": 3.547625,
+      "expected": "어린 네게서 이런 대답을 듣다니, 놀랍구나.",
+      "transcript": "어린 내게서 이런 대답을 듣다니 놀랍구나",
+      "edits": 1,
+      "characters": 17,
+      "characterErrorRate": 0.0588,
+      "pitchHzP10P50P90": [
+        79.8,
+        89.9,
+        94.3
+      ],
+      "rmsDb": -17.83,
+      "peakDb": -2.07,
+      "passed": true
+    },
+    {
+      "key": "nazareth-return:0",
+      "speaker": "요셉",
+      "castVoice": "M2",
+      "sha256": "76b259c4460a87fbc503897a9b74118d4111f0b07fbe2f1652e73e75819803e2",
+      "seconds": 3.28653125,
+      "expected": "이제 나사렛으로 돌아가자. 내 곁으로 오렴.",
+      "transcript": "이제 나사레스로 돌아가자. 내 곁으로 오렴.",
+      "edits": 2,
+      "characters": 17,
+      "characterErrorRate": 0.1176,
+      "pitchHzP10P50P90": [
+        81.7,
+        90.4,
+        100.3
+      ],
+      "rmsDb": -18.18,
+      "peakDb": -1.75,
+      "passed": true
+    },
+    {
+      "key": "adult-jordan-road:1",
+      "speaker": "요단 길잡이",
+      "castVoice": "M4",
+      "sha256": "e014e2bf88206e14e4b4f2f849182a39bd3906b8c9b5fef3af3417e38777a5e8",
+      "seconds": 4.70003125,
+      "expected": "나무 그늘을 지나 강가로 가 보세요. 그곳에 요한이 있습니다.",
+      "transcript": "나무 그늘을 지나 강가로 가보세요. 그곳에 요한이 있습니다.",
+      "edits": 0,
+      "characters": 24,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        97.0,
+        117.2,
+        155.2
+      ],
+      "rmsDb": -17.92,
+      "peakDb": -2.21,
+      "passed": true
+    },
+    {
+      "key": "birth-road-bethlehem:visit-elizabeth",
+      "speaker": "엘리사벳",
+      "castVoice": "F5",
+      "sha256": "99b4ce9ed53934aae1078825b7764db49a1e88b9dc1e1a62b827c3a3871c8e5a",
+      "seconds": 11.60003125,
+      "expected": "마리아야, 너는 여인들 가운데 복을 받았고, 네가 품은 아기도 복을 받았단다. 주님의 말씀이 이루어지리라 믿은 너는 복이 있구나.",
+      "transcript": "마리아야, 너는 여인들 가운데 복을 받았고 네가 품은 아기도 복을 받았단다. 주님의 말씀이 이루어지리라 믿은 너는 복이 있구나.",
+      "edits": 0,
+      "characters": 51,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        141.6,
+        163.3,
+        188.2
+      ],
+      "rmsDb": -18.13,
+      "peakDb": -4.52,
+      "passed": true
+    },
+    {
+      "key": "birth-road-bethlehem:visit-mary",
+      "speaker": "마리아",
+      "castVoice": "F1",
+      "sha256": "1b078532314b0dc42155b51521ddf7e2404794f7640cc3f8f34a0f5a07b66476",
+      "seconds": 6.10003125,
+      "expected": "제 영혼이 주님을 높이고, 제 마음이 저를 구원하시는 하나님을 기뻐해요.",
+      "transcript": "제 영혼이 주님을 높이고 제 마음이 저를 구원하시는 하나님을 기뻐해요.",
+      "edits": 0,
+      "characters": 29,
+      "characterErrorRate": 0.0,
+      "pitchHzP10P50P90": [
+        161.6,
+        181.8,
+        197.8
+      ],
+      "rmsDb": -17.9,
+      "peakDb": -3.45,
+      "passed": true
+    }
+  ]
+}

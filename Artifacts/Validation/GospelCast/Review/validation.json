@@ -1,0 +1,493 @@
+{
+  "revision": "gospel-cast-2026-12-10",
+  "projectFingerprint": "cfb1b6f588e09eaeaabdf4ebf2e301aca71c9b7d067992e5f86f92f22a77a8c3",
+  "baselineSourceCommit": "9d57cdf9da3cec41a5c02f0e42ba0f3127b236bf",
+  "baselinePublicCommit": "e9bac0e0c2d8492a16fb227ec05ea103cd1e8070",
+  "recordedAtUtc": "2026-12-10T11:28:59.134853+00:00",
+  "sourceInputCount": 3615,
+  "core": {
+    "total": 315,
+    "passed": 315,
+    "receipt": {
+      "bytes": 414851,
+      "sha256": "6b258e919d6b9e85d2913cc2928c6ec4d94f2ef2636c030a759d6174cbed4f8c"
+    }
+  },
+  "native": {
+    "passed": 24,
+    "xml": {
+      "bytes": 89685,
+      "sha256": "607e80a3c2a615b54fb5231897df74bc438362089381732fe74e28b547fcea34"
+    },
+    "extraCases": [
+      {
+        "name": "PathOfDawn.SmokeTests.GospelEncounterSmokeTests.JosephsFieldVoiceMovesHisOwnFaceAndStopsWhenReading",
+        "result": "Passed"
+      },
+      {
+        "name": "PathOfDawn.SmokeTests.GospelEncounterSmokeTests.MaryPacksBreadByKeyboardAndVisitsElizabeth",
+        "result": "Passed"
+      },
+      {
+        "name": "PathOfDawn.SmokeTests.GospelEncounterSmokeTests.MaryPacksWaterFromTheWorldAndVisitsElizabeth",
+        "result": "Passed"
+      },
+      {
+        "name": "PathOfDawn.SmokeTests.GospelEncounterSmokeTests.MarysOpeningVoiceMovesHerOwnFaceAndStopsWhenReading",
+        "result": "Passed"
+      },
+      {
+        "name": "PathOfDawn.SmokeTests.GospelEncounterSmokeTests.NazarethOpeningFramesMaryListeningAndSpeakingAcrossBookReturn",
+        "result": "Passed"
+      },
+      {
+        "name": "PathOfDawn.SmokeTests.GospelNprSmokeTests.AdultReplyToJohnUsesTheVisibleSpeakerAndDefaultDaylight",
+        "result": "Passed"
+      }
+    ],
+    "extraXml": {
+      "bytes": 23830,
+      "sha256": "0690f2b8cfa1ae7ab09d199d043ae34b7134dd1d807b18c646ed796fbc2db861"
+    }
+  },
+  "webBuild": {
+    "revision": "gospel-cast-2026-12-10",
+    "projectFingerprint": "cfb1b6f588e09eaeaabdf4ebf2e301aca71c9b7d067992e5f86f92f22a77a8c3",
+    "runtimeFiles": [
+      {
+        "file": "65ca3a456fba8cc5e17a8e0545babf27.framework.js.unityweb",
+        "bytes": 79920,
+        "sha256": "b365a216dae10771601938e73042f4e5762de6d8ec4f2aee3225051cd363986f"
+      },
+      {
+        "file": "ad2891a961016c09ce87bb65fb5c2073.wasm.unityweb",
+        "bytes": 11383516,
+        "sha256": "af095f04d70d3a58aa06f2c4ac66af980b6100eb79114c9c77c833babef2abf1"
+      },
+      {
+        "file": "e727bc677bd4ddec581384c5e9ef18ff.loader.js",
+        "bytes": 117887,
+        "sha256": "93e9ac20a398c83e8b4dea2b0b5ce1c433d6910645cc5b2c78220ac4aab5a26d"
+      },
+      {
+        "file": "fc97edd2ea433b1538d42bc094ea7c4a.data.unityweb",
+        "bytes": 97333158,
+        "sha256": "0eb537ff2e8c3e5f4cc21499ff19715edf594be85fedd5bcc537707ae24f3fce"
+      }
+    ]
+  },
+  "browsers": {
+    "direct-desktop": {
+      "screens": {
+        "title": {
+          "bytes": 617350,
+          "sha256": "e913e60b3639e3f4fc468a17edf7e1d0b42ae89e87a05346fb5fbb3287459583"
+        },
+        "opening": {
+          "bytes": 699802,
+          "sha256": "288d02d6c4981cbb12c86984b54eebe6fd15a6773313e9970d1f4ed4bff83865"
+        },
+        "direct-story-choice": {
+          "bytes": 615238,
+          "sha256": "0c2ad49edff5af0e14768b0387d4d84189055a14e8b0b52254b3fa177e58b419"
+        },
+        "child-chapter": {
+          "bytes": 851547,
+          "sha256": "4bfb1ab684d3a8617e2cf70fd61df6a5ded55fad6cec3a87000bc5498b35201a"
+        },
+        "field": {
+          "bytes": 927545,
+          "sha256": "bb7c02292415b039ae218f2ea0888697783e963bcc84a1eb375b406421a461ee"
+        },
+        "walk-1": {
+          "bytes": 922936,
+          "sha256": "f0f6adfcc411866065170f02e8f7b4df0d082eadecc3d7197980e3d68595c16e"
+        },
+        "walk-2": {
+          "bytes": 928272,
+          "sha256": "203425f09194841abd9872b199eed934e17d90ab11c3fbde8c9912bf28ac5699"
+        },
+        "walk-3": {
+          "bytes": 916055,
+          "sha256": "7bd3c09df3ec88d5a586a2939a7999c3c87b92c0bb9ed75e5110dec5d467c121"
+        },
+        "walk-4": {
+          "bytes": 892327,
+          "sha256": "54515a2ee55451daf1cccab0ee455e901f09cc2a764d0f00ba6a8dc97a6b2c69"
+        },
+        "joseph-dialogue": {
+          "bytes": 606307,
+          "sha256": "7fcc66dd0275433e88139af75fe070ffa4d5c723a7d5220832532b0534388942"
+        },
+        "joseph-dialogue-settled": {
+          "bytes": 607053,
+          "sha256": "7e018177c2d1389d2546365033736321c86ca958af5a2081e48f1ddfd1b82bb9"
+        },
+        "scripture-book": {
+          "bytes": 758350,
+          "sha256": "4dd7b0b9b615ce0795892d0ae2b84ef15be994bead6fa88e82e0c79e044c01c9"
+        },
+        "dialogue-return": {
+          "bytes": 612959,
+          "sha256": "d1963f3c9b1b34f69e9791d151faf522f0f97a47410e2c30b2f867232987d61b"
+        },
+        "continued-dialogue": {
+          "bytes": 610521,
+          "sha256": "0b9f37f631d8c6c8e7de35c5b6835ee61e41b935155da62834a880798cb54571"
+        }
+      },
+      "input": "keyboard and mouse",
+      "report": {
+        "bytes": 4759,
+        "sha256": "fca47e546c8ea67843152904d85d44dfaac9973dfdf19d6c86ae32fa292f3d57"
+      },
+      "selection": null,
+      "distanceMetres": [
+        4.5,
+        4.5,
+        3.5,
+        2.6,
+        1.9
+      ],
+      "confirmedText": "요셉\n\n유월절 길을 떠날 채비가 되었니? 예루살렘까지 함께 가자.",
+      "afterReload": "요셉\n\n유월절 길을 떠날 채비가 되었니? 예루살렘까지 함께 가자.",
+      "matchedRecordedAudio": {
+        "birth-road-bethlehem:1": null,
+        "birth-road-bethlehem:2": null,
+        "birth-road-bethlehem:visit-elizabeth": null,
+        "birth-road-bethlehem:visit-mary": null,
+        "nazareth-departure:0": {
+          "speaker": "요셉",
+          "voice": "M2",
+          "key": "nazareth-departure:0",
+          "source": "Voice/GospelNativity/nazareth-departure-00-d646151f1b6f.ogg",
+          "realMixStartSeconds": 61.507,
+          "normalizedCorrelation3seconds": 0.5462146997451782,
+          "gainDbfs": -20.867345809936523
+        }
+      }
+    },
+    "direct-mobile": {
+      "screens": {
+        "title": {
+          "bytes": 320254,
+          "sha256": "f6c855d54af5b6c24e90d87b72f34a6981e7a721682642537c563898c43a2671"
+        },
+        "opening": {
+          "bytes": 355139,
+          "sha256": "34bc21e63ae3fe880ffe33cd080436c03e7362f58ff79adbbcb473e51ab04112"
+        },
+        "direct-story-choice": {
+          "bytes": 317648,
+          "sha256": "4e59fa8b5c27362bec0964e700ce478f30ac1c92d564dde115e0101e21b573be"
+        },
+        "child-chapter": {
+          "bytes": 434214,
+          "sha256": "56c404a71d66cf3017fdaf514bbd2fbffcc6bb73583605a2313a752f5a74b324"
+        },
+        "field": {
+          "bytes": 467875,
+          "sha256": "37f9edcc35152f3104310d60170e1791194dfc2d25da763bf54c8c0b92dab184"
+        },
+        "walk-1": {
+          "bytes": 469971,
+          "sha256": "cadf6b3c40b89c20295d5691e38b53339e715e4f4dbd56683a4d23ae645c8344"
+        },
+        "walk-2": {
+          "bytes": 453340,
+          "sha256": "6be662eaad94b1e6390e045ee86c6c26645964cd9f6342293a92ea63c0ba8bb3"
+        },
+        "joseph-dialogue": {
+          "bytes": 320633,
+          "sha256": "cf8e4bf8ef7439889e8b0afef759ca5ec41b0a84c7ab1ab364696a8aff4aad09"
+        },
+        "scripture-book": {
+          "bytes": 388004,
+          "sha256": "beca59f6ad952779b169099364a4425b5eb61d044ba01f6f70968a606f277cfa"
+        },
+        "dialogue-return": {
+          "bytes": 309510,
+          "sha256": "8da0276cfc387a486bd28408671d96e7ce2283b2a5b625f018198b618a7692e8"
+        },
+        "continued-dialogue": {
+          "bytes": 321419,
+          "sha256": "dfa3b06d8ab0a31fd43f21eba2f0b5fa9b133dd6db02d8e70c041d545682e9a0"
+        }
+      },
+      "input": "touch events",
+      "report": {
+        "bytes": 3931,
+        "sha256": "9c2bce097937c6c8b80602c5ba8560ecdf500ef99a067d6dfd9ed191914fc95b"
+      },
+      "selection": null,
+      "distanceMetres": [
+        4.5,
+        2.8,
+        1.4
+      ],
+      "confirmedText": "요셉\n\n유월절 길을 떠날 채비가 되었니? 예루살렘까지 함께 가자.",
+      "afterReload": "요셉\n\n유월절 길을 떠날 채비가 되었니? 예루살렘까지 함께 가자."
+    },
+    "visit-desktop": {
+      "screens": {
+        "title": {
+          "bytes": 569082,
+          "sha256": "b0b3cd0e05069a8d00c66d47ac4e7601801124e1c742b833490980814228c9bd"
+        },
+        "title-alternate-0": {
+          "bytes": 568501,
+          "sha256": "dcab7e72495cad261d835d7eae84fb0e1c30056e7c31707847de5daa6ac1bb95"
+        },
+        "title-alternate-1": {
+          "bytes": 569288,
+          "sha256": "cf31d6cdc4fef92c920f30e4ad9cc40298fc8692c9e17bf628830c3bdafaa6f6"
+        },
+        "title-alternate-2": {
+          "bytes": 569045,
+          "sha256": "11c2df6f8e3331cc207e9febca5da449c910444eb33c3742403a9ba0b9eb32b3"
+        },
+        "annunciation": {
+          "bytes": 659153,
+          "sha256": "41a9ef3f8877773b4ecb4353b44fd3c3bad586ae8d0faca3ee87e1788d5ce4d3"
+        },
+        "annunciation-settled": {
+          "bytes": 658632,
+          "sha256": "748620a0f2908b2d3e88653d2a01eed2ddf87ab843203f1b2ecdd06f7b49ada1"
+        },
+        "gabriel": {
+          "bytes": 532565,
+          "sha256": "2241cf9ada42a1ce1e9b149dc7d23a7de5eed951fc2417cbd85c372df9c30cdd"
+        },
+        "gabriel-settled": {
+          "bytes": 532366,
+          "sha256": "5215fac74ea300ce4adda366f0f65e30242d5dce224db86b2134509679d9028f"
+        },
+        "mary-invitation": {
+          "bytes": 568661,
+          "sha256": "25fc853be7652f8df3cf6666d1c1feceb12f397709a406f903162af13e54822c"
+        },
+        "mary-invitation-settled": {
+          "bytes": 569037,
+          "sha256": "4deb6c019e5adb9c61cab750fea7a610ecfd043d845580a40470539e3673ae02"
+        },
+        "packing-choice": {
+          "bytes": 705946,
+          "sha256": "a41a314b282d99d675785f945e58f72a7f6ef7b98ed6be3813e844cabc9845cf"
+        },
+        "packing-action": {
+          "bytes": 732215,
+          "sha256": "c02c32b43ea20fcfc9e5b2e7d25d96849303db63a2ddf4172f3765f9c6ccbe2f"
+        },
+        "packed-supply": {
+          "bytes": 715936,
+          "sha256": "6ced74d849018fc3c9bd5667ac8add9b9f03d1cf35c67109145dda6301541363"
+        },
+        "packing-bible": {
+          "bytes": 658126,
+          "sha256": "80d4459dc90c0cc4ffc8c741c9965cc2faaf477c18db37159da0d8ba1912a8b9"
+        },
+        "packed-after-book": {
+          "bytes": 716052,
+          "sha256": "ad77d61b33a031685a3ac50336eeac967f32afde5b9d5b2fbf7bd2c6c42aa6ea"
+        },
+        "packed-resumed": {
+          "bytes": 716240,
+          "sha256": "8021e7938dbbcd8d7c6e57aa20daff3bc4ac9d70347a749ed3a349ef99c6a1ba"
+        },
+        "departure": {
+          "bytes": 725219,
+          "sha256": "171467c42a137874fc73aea8b51b76676f7d46ba74f85bf869910656829f09dd"
+        },
+        "elizabeth-greeting": {
+          "bytes": 566872,
+          "sha256": "08b92f9e09f51613e5482bfebf8105f8450fb52ed8e28eea2f5bc57f0ffbc281"
+        },
+        "elizabeth-greeting-settled": {
+          "bytes": 566022,
+          "sha256": "d6e1802e72b2e033c2b6ba780fffc26158fc25d8b2ae54a9cabc08cd7d5056ab"
+        },
+        "greeting-bible": {
+          "bytes": 630689,
+          "sha256": "589364c0b1c7edf30172741db5f24bcb5a9e18a2c0aff22471ce6387beef707c"
+        },
+        "greeting-after-book": {
+          "bytes": 565314,
+          "sha256": "73abd7d5c4bac236cbf6baedb6b646d51956112eabf0aac2d0631cf85a94724d"
+        },
+        "greeting-restored": {
+          "bytes": 568938,
+          "sha256": "b56c16b1036b8dd6c16cb004958fb42f446ab9b997f686e4689b455f3b06651f"
+        },
+        "mary-reply": {
+          "bytes": 470429,
+          "sha256": "09c6163f5538dd10a1cc6c7ea6143a3c95bbd124ded8486bfd82effab197a7b7"
+        },
+        "mary-reply-settled": {
+          "bytes": 466934,
+          "sha256": "a63fae95b888eac614ac8c63af025d0405b2aa3d875578c0da40f2e7286ec04c"
+        },
+        "joseph-return": {
+          "bytes": 578624,
+          "sha256": "6fb5dfce315bf4bb6dc4aaa77c7d90efbe16fa02f390a64d0abd22468a6fb514"
+        },
+        "joseph-return-settled": {
+          "bytes": 584385,
+          "sha256": "86200b101eb692d053583f845ca6e877e8ecd11ee5b0ee8cfcd6d2c033c1a8fb"
+        }
+      },
+      "input": "keyboard and mouse",
+      "report": {
+        "bytes": 7696,
+        "sha256": "cb2f3d1c6aea98d84dd46d4eed71f10bdf23a6a4fbe50d36c8d35e696c6aac14"
+      },
+      "selection": "bread",
+      "distanceMetres": null,
+      "confirmedText": {
+        "packed": "산길로 출발",
+        "greeting": "엘리사벳\n\n8를 - 마리아야, 너는 여인들 가운데 Be 받았고, 네가 품은 아기도 복을 받았단다. 주님\n(\\ 의 말씀이 이루어지리라 믿은 너는 복이 있구나.\n|",
+        "restoredGreeting": "엘리사벳\n\nA\\ 마리아야, 너는 여인들 가운데 복을 받았고, 네가 품은 아기도 복을 받았단다. 주님\n(\\ 의 말씀이 이루어지리라 믿은 너는 복이 있구나.\n|",
+        "maryReply": "0\n| x\n주님\n을\n높\n0\n|고\nHK\n| O\n=\n20| x\n{를\n구\n원\nro\nFA\n|=\nro\na\nk=\n을\n7\n| i\n해\n요",
+        "joseph": "잉태를 알게 된 요셉은 그를 드러내지 앉고 가만히 끊고자 생각했습니다."
+      },
+      "afterReload": "엘리사벳\n\nA\\ 마리아야, 너는 여인들 가운데 복을 받았고, 네가 품은 아기도 복을 받았단다. 주님\n(\\ 의 말씀이 이루어지리라 믿은 너는 복이 있구나.\n|",
+      "matchedRecordedAudio": {
+        "birth-road-bethlehem:1": {
+          "speaker": "가브리엘",
+          "voice": "M4",
+          "key": "birth-road-bethlehem:1",
+          "source": "Voice/GospelNativity/road-bethlehem-01-fa37471ec8a3.ogg",
+          "realMixStartSeconds": 147.11275,
+          "normalizedCorrelation3seconds": 0.6934268474578857,
+          "gainDbfs": -20.792797088623047
+        },
+        "birth-road-bethlehem:2": {
+          "speaker": "마리아",
+          "voice": "F1",
+          "key": "birth-road-bethlehem:2",
+          "source": "Voice/GospelNativity/road-bethlehem-02-b3a8696991a0.ogg",
+          "realMixStartSeconds": 167.7515,
+          "normalizedCorrelation3seconds": 0.585930585861206,
+          "gainDbfs": -21.233213424682617
+        },
+        "birth-road-bethlehem:visit-elizabeth": {
+          "speaker": "엘리사벳",
+          "voice": "F5",
+          "key": "birth-road-bethlehem:visit-elizabeth",
+          "source": "Voice/GospelNativity/visit-elizabeth-4349cfb114da.ogg",
+          "realMixStartSeconds": 472.74,
+          "normalizedCorrelation3seconds": 0.3971271216869354,
+          "gainDbfs": -20.886938095092773
+        },
+        "birth-road-bethlehem:visit-mary": {
+          "speaker": "마리아",
+          "voice": "F1",
+          "key": "birth-road-bethlehem:visit-mary",
+          "source": "Voice/GospelNativity/visit-mary-1b35a66cb605.ogg",
+          "realMixStartSeconds": 504.912875,
+          "normalizedCorrelation3seconds": 0.49115943908691406,
+          "gainDbfs": -20.65924072265625
+        },
+        "nazareth-departure:0": null
+      }
+    },
+    "visit-mobile": {
+      "screens": {
+        "title": {
+          "bytes": 343598,
+          "sha256": "e5bd5371b55453d4c5bc1b62e17f6a21a892bd9845ef9f943622a6b034677551"
+        },
+        "annunciation": {
+          "bytes": 373585,
+          "sha256": "f0462ca8f5bec46d63c648dfbdb91da532afe2d08f5601d0383656663820b3a9"
+        },
+        "gabriel": {
+          "bytes": 322168,
+          "sha256": "114256da8f72af40a0675fe36d66445c33f088891a35a63dbb764b5f2374c201"
+        },
+        "mary-invitation": {
+          "bytes": 337548,
+          "sha256": "04f8aac0fd7ea0e345296d17e84ddb6764041b492936c0518ef4194ff2b2e4b3"
+        },
+        "packing-choice": {
+          "bytes": 388396,
+          "sha256": "eaceddb28bb7cbc105168797ba2f02ad29d161a9d7c68cc450bdff9e08695f4f"
+        },
+        "packing-action": {
+          "bytes": 401797,
+          "sha256": "ca4efaf95ad396d25fdee6f3675cef082bb19fdfd377a731a7889c3c02a98235"
+        },
+        "packed-supply": {
+          "bytes": 394204,
+          "sha256": "6dedc41618b057d75764f33218247196bd78f9b40ce0b9f6c63ababa75c56e69"
+        },
+        "packing-bible": {
+          "bytes": 374491,
+          "sha256": "2df935c36e1af886aae0568ed1388d5aafd5e955a6270675a6ec68e310c2d264"
+        },
+        "packed-after-book": {
+          "bytes": 394130,
+          "sha256": "51b9d75e347d4142922fef72acd39b0f210ad734270beaeab50f3ebd8df9e233"
+        },
+        "packed-resumed": {
+          "bytes": 393995,
+          "sha256": "1e1ed09d4ad355bb0c7b756eddc9d7994bed8afae5b2d39b77d8745f7eb613bd"
+        },
+        "departure": {
+          "bytes": 395592,
+          "sha256": "18be8cce7b11fd19fd6032723d29b8d704b4aa33b607cb69c447840fd2522b0e"
+        },
+        "elizabeth-greeting": {
+          "bytes": 353809,
+          "sha256": "37c7018c9435d00c1de27ce129f90aaccdc305b61a5929fd22070e8bddadf62c"
+        },
+        "greeting-bible": {
+          "bytes": 367773,
+          "sha256": "00126587b01d2fe09e48017f526a89821b29a6069becfd9f333e6d51836f5803"
+        },
+        "greeting-after-book": {
+          "bytes": 353561,
+          "sha256": "05aa11d4e454efb605b9f56636a95d1770c1f6d0112e5766bd8f94f50123d711"
+        },
+        "greeting-restored": {
+          "bytes": 345497,
+          "sha256": "607970e22a6e23a9f3f3a8e31a1edb1888526daa79067b198b4de8a36a1abb41"
+        },
+        "mary-reply": {
+          "bytes": 299221,
+          "sha256": "8981a7537c772a49cb9549ce7ef331b5b463db4ff64a84967e4c032fda6f97af"
+        },
+        "joseph-return": {
+          "bytes": 342456,
+          "sha256": "965a0ad471126e9169dae6a4c6118f999294899cb74ca715c9eb2f26d13ba310"
+        }
+      },
+      "input": "touch events",
+      "report": {
+        "bytes": 5743,
+        "sha256": "1d129c9b26180a075f7fb2107c58a98833afe638fc4a44c1bdcfb0a610bd6e19"
+      },
+      "selection": "water",
+      "distanceMetres": null,
+      "confirmedText": {
+        "packed": "산길로 출발",
+        "greeting": "WAS\n\\  DI2J0j0}, 너는 여인들 가운데 복을 받았고, 네가 품은 아기도 복을 받았단다. 주님\n를 의 말씀이 이루어지리라 믿은 너는 복이 있구나.\n2",
+        "restoredGreeting": "WHA                                                                                             pe\n\\ 마리아야, 너는 여인들 가운데 복을 받았고, 네가 품은 아기도 복을 받았단다. 주님\n를 © 말씀이 이루어지리라 믿은 너는 복이 있구나.\n2",
+        "maryReply": "\\      마리아\n죽\nA   제 영혼이 주님을 높이고, 제 마음이 HE 구원하시는 하나님을 기뻐해요.",
+        "joseph": "잉태를 알게 된 요셉은 그를 드러내지 않고 가만히 끊고자 생각했습니다."
+      },
+      "afterReload": "WHA                                                                                             pe\n\\ 마리아야, 너는 여인들 가운데 복을 받았고, 네가 품은 아기도 복을 받았단다. 주님\n를 © 말씀이 이루어지리라 믿은 너는 복이 있구나.\n2"
+    }
+  },
+  "voice": {
+    "castLines": 47,
+    "weightedCharacterErrorRate": 0.054,
+    "asrEvidence": {
+      "bytes": 32715,
+      "sha256": "b264e6c22d55390a2eff4ca8750949cb45a9f412da8c4b6d4e5b9a8745c5dd0e"
+    },
+    "audition": {
+      "bytes": 343567,
+      "sha256": "afa29d1f93847510c73bee03f73b179c8500870bcb4988d9f6514bdeb61c5888"
+    }
+  }
+}

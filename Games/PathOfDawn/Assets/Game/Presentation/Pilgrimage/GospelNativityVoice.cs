@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace PathOfDawn.Presentation
 {
-    /// <summary>One generic Korean AI narrator, bound to the exact currently visible dialogue.</summary>
+    /// <summary>Korean cast recordings bound to the exact visible line and speaker.</summary>
     [DisallowMultipleComponent]
     public sealed class GospelNativityVoice : MonoBehaviour
     {
@@ -32,6 +32,7 @@ namespace PathOfDawn.Presentation
         [Serializable] public sealed class Line
         {
             public string key, questId, speaker, portraitId, text, speechText, resourcePath, textSha256;
+            public string castRole, castVoice;
             public int beatIndex;
 
             public bool Matches(GospelDialogueTurn turn)
@@ -45,6 +46,7 @@ namespace PathOfDawn.Presentation
         public bool IsPlaying => source != null && source.isPlaying;
         public bool IsPending => pending != null;
         public string CurrentKey => currentKey;
+        public string CurrentCastVoice => requested?.castVoice ?? "";
         public string LastStartedKey { get; private set; } = "";
         public string LastStopReason { get; private set; } = "";
         public int StartedCount { get; private set; }
@@ -154,6 +156,7 @@ namespace PathOfDawn.Presentation
             {
                 observedGeneration = generation; ObservedPlaybackCount++; LastObservedKey = currentKey;
                 Debug.Log("GOSPEL_NATIVITY_NARRATION actual-start key=" + currentKey + " clip=" + source.clip.name +
+                    " castVoice=" + requested.castVoice + " castRole=" + requested.castRole +
                     " textSha256=" + requested.textSha256 + " seconds=" + source.clip.length.ToString("F3", CultureInfo.InvariantCulture) +
                     " sourceTime=" + source.time.ToString("F3", CultureInfo.InvariantCulture) +
                     " sourceGain=" + source.volume.ToString("F3", CultureInfo.InvariantCulture));

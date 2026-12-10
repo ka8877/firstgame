@@ -170,7 +170,15 @@ def compact_json(value):
     return (json.dumps(value, ensure_ascii=False, separators=(',', ':')) + '\n').encode()
 
 
-def visitation_portal(baseline, frame, work):
+def baseline_file(args, name):
+    relative = safe(name)
+    source = args.baseline / relative
+    if args.baseline_assets is not None and not source.exists():
+        source = args.baseline_assets / relative
+    return regular(source)
+
+
+def visitation_portal(args, frame, work):
     from PIL import Image
 
     cover = work / 'path-of-dawn.png'
@@ -182,7 +190,7 @@ def visitation_portal(baseline, frame, work):
         require(exported.size == image.size and exported.tobytes() == image.tobytes(), 'Portal PNG readback differs')
     portal = regular(ROOT / 'Tools/Web/index.html')
     dawn_card = re.compile(r'<article class="world dawn-world">.*?</article>', re.DOTALL)
-    before = regular(baseline / 'index.html').read_text()
+    before = baseline_file(args, 'index.html').read_text()
     after = portal.read_text()
     require(dawn_card.subn('', before) == dawn_card.subn('', after) and len(dawn_card.findall(after)) == 1,
             'Only the Gospel card may change on the shared portal')
@@ -190,7 +198,7 @@ def visitation_portal(baseline, frame, work):
     # These inherited inventories describe models. Keep every decoded field and value.
     for name in ('actor-manifest.json', 'Extracted/C-model.json', 'Extracted/F-model.json'):
         key = PREFIX + 'ThirdParty/GospelNpr/' + name
-        data = read(baseline / key)
+        data = read(baseline_file(args, key))
         target = work / Path(name).name
         target.write_bytes(compact_json(data))
         require(read(target) == data, 'Model inventory changed: ' + name)
@@ -202,11 +210,13 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('baseline','player','build-report','native-xml','native-report','desktop','mobile','review','ci','output'):
         parser.add_argument('--'+name,type=Path,required=True)
+    parser.add_argument('--baseline-assets', type=Path,
+                        help='Optional existing site for baseline files absent from the snapshot directory. Each must match the prior manifest.')
     parser.add_argument('--visitation-desktop', type=Path)
     parser.add_argument('--visitation-mobile', type=Path)
     parser.add_argument('--source-commit',required=True)
     parser.add_argument('--baseline-public-commit',required=True)
-    parser.add_argument('--profile', choices=('gospel-visual', 'gospel-galilee', 'gospel-atelier', 'gospel-figure', 'gospel-nazareth-opening', 'gospel-visitation'), default='gospel-visual')
+    parser.add_argument('--profile', choices=('gospel-visual', 'gospel-galilee', 'gospel-atelier', 'gospel-figure', 'gospel-nazareth-opening', 'gospel-visitation', 'gospel-cast'), default='gospel-visual')
     args=parser.parse_args()
     with TemporaryDirectory(prefix='gospel-portal-') as work:
         stage_player(args, Path(work))
@@ -230,29 +240,34 @@ def stage_player(args, work):
     replaces['art/path-of-dawn.png']=hero
     replaces.update({PREFIX+'ThirdParty/'+name:ROOT/relative for name,relative in NOTICE_SOURCES.items()})
 
-    if args.profile in ('gospel-atelier', 'gospel-figure', 'gospel-nazareth-opening', 'gospel-visitation'):
+    if args.profile in ('gospel-atelier', 'gospel-figure', 'gospel-nazareth-opening', 'gospel-visitation', 'gospel-cast'):
         for name in ('SOURCE-NOTICE.txt', 'source-manifest.json'):
             replaces[PREFIX+'ThirdParty/GalileeAtelier/'+name] = ROOT/'Tools/Art/GalileeAtelier'/name
 
-    if args.profile in ('gospel-figure', 'gospel-nazareth-opening', 'gospel-visitation'):
+    if args.profile in ('gospel-figure', 'gospel-nazareth-opening', 'gospel-visitation', 'gospel-cast'):
         for name in ('SOURCE-NOTICE.txt', 'source-manifest.json'):
             replaces[PREFIX+'ThirdParty/GalileeFigure/'+name] = ROOT/'Tools/Art/GalileeFigure'/name
 
+    if args.profile == 'gospel-cast':
+        replaces[PREFIX+'ThirdParty/GospelCast/VOICE-NOTICE.txt'] = ROOT/'Games/PathOfDawn/Assets/Resources/Voice/GospelNativity/SOURCE-NOTICE.txt'
+        replaces[PREFIX+'ThirdParty/GospelCast/Supertonic2-OpenRAIL-M.txt'] = ROOT/'Tools/Voice/Licenses/Supertonic2-OpenRAIL-M.txt'
+
     visits = {}
-    if args.profile == 'gospel-visitation':
+    if args.profile in ('gospel-visitation', 'gospel-cast'):
         visits = {mode: verify_visitation(path, mode, files) for mode, path in
                   (('desktop', args.visitation_desktop), ('mobile', args.visitation_mobile))}
         require({entry['selectedSupply'] for entry in visits.values()} == {'bread', 'water'},
                 'Both supplies must be exercised across the two Visitation routes')
-        frame = Path(read(args.visitation_desktop)['screens']['elizabeth-greeting']['file'])
-        replaces.update(visitation_portal(args.baseline, frame, work))
+        frame_name = 'mary-reply' if args.profile == 'gospel-cast' else 'elizabeth-greeting'
+        frame = Path(read(args.visitation_desktop)['screens'][frame_name]['file'])
+        replaces.update(visitation_portal(args, frame, work))
 
     stage=args.output.absolute()
     require(stage.resolve()==stage and not stage.exists(),'A fresh regular staging destination is required')
     preserved = {}
     previous = baseline['files']
     for name,sha in previous.items():
-        src=regular(args.baseline / safe(name))
+        src = baseline_file(args, name)
         require(digest(src)==sha,'Previous public snapshot changed: '+name)
         if name not in replaces and not name.startswith(PREFIX+'Build/') and name!='.firstgame-web-output':
             preserved[name]=(src,sha)

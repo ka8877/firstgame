@@ -307,6 +307,9 @@ def write_one(fit, output):
         # The former bare bib is now the neckline of a garment, with the same
         # woven lighting response as the rest of that material.
         kind[sections[0], 0] = 0
+    if fit.role in ("Mary", "Teacher"):
+        from press_headcloth import press_whole
+        press_whole(bound, np.isclose(kind[:,2], .24), np.isclose(kind[:,2], .45))
     flow = np.concatenate([s.flutter for s in parts])
     knee = np.zeros((count, 2))
     for part, region in zip(parts, sections):
