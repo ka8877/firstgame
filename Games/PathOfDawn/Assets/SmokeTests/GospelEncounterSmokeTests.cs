@@ -365,6 +365,86 @@ namespace PathOfDawn.SmokeTests
             Assert.That(GameObject.Find("Story scene illustration"), Is.Not.Null);
         }
 
+        [UnityTest]
+        public IEnumerator MarysOpeningVoiceMovesHerOwnFaceAndStopsWhenReading()
+        {
+            yield return StartOpening();
+            yield return Click("이야기 계속");
+            yield return Click("이야기 계속");
+            Assert.That(App.Chronicle.CurrentStoryBeat.Speaker, Is.EqualTo("마리아"));
+            yield return ObserveSpokenFace("Mary", App.OpeningStage.ModelFor("mary"));
+        }
+
+        [UnityTest]
+        public IEnumerator JosephsFieldVoiceMovesHisOwnFaceAndStopsWhenReading()
+        {
+            yield return ReachFirstField();
+            yield return ReachNpc();
+            App.Interact();
+            yield return SmokeUi.WaitUntil(() => App.Ui.CurrentView == "story", 8, "Joseph opens his field dialogue.");
+            Assert.That(App.Chronicle.CurrentStoryBeat.Speaker, Is.EqualTo("요셉"));
+            var joseph = App.People.CurrentPerson.RootTransform.GetComponentInChildren<GospelPilgrimageActor>().CharacterView;
+            yield return ObserveSpokenFace("Joseph", joseph);
+        }
+
+        [Serializable] sealed class CastCueAsset { public int frameRate; public CastCue[] clips; }
+        [Serializable] sealed class CastCue { public string name, weights; }
+
+        IEnumerator ObserveSpokenFace(string role, GospelNprCharacterView actor)
+        {
+            Assert.That(actor, Is.Not.Null);
+            yield return SmokeUi.WaitUntil(() => App.Voice.IsPlaying && actor.IsSpeaking, 8,
+                "The actual " + role + " actor is speaking over the active voice source.");
+            var face = actor.GetComponentsInChildren<SkinnedMeshRenderer>(false)
+                .Single(item => item.name == role + "__SculptedPortrait");
+            int[] vowels = { face.sharedMesh.GetBlendShapeIndex("aa"), face.sharedMesh.GetBlendShapeIndex("ih"),
+                face.sharedMesh.GetBlendShapeIndex("oh") };
+            Assert.That(vowels.All(index => index >= 0), Is.True);
+            var source = App.Voice.Source;
+            string clip = source.clip.name;
+            var tracks = JsonUtility.FromJson<CastCueAsset>(
+                Resources.Load<TextAsset>("Voice/GospelNativity/speech-articulation").text);
+            var samples = Convert.FromBase64String(tracks.clips.Single(cue => cue.name == clip).weights);
+            float firstTime = source.time, high = 0, low = 100;
+            float openPeak = 0, pauseLow = 100;
+            int frames = 0, voiced = 0, pauses = 0;
+            float deadline = Time.realtimeSinceStartup + 5.2f;
+            while (source.isPlaying && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                float value = vowels.Max(index => face.GetBlendShapeWeight(index));
+                high = Mathf.Max(high, value);
+                low = Mathf.Min(low, value);
+                int frame = Mathf.Clamp(Mathf.FloorToInt(source.time * tracks.frameRate), 0, samples.Length / 3 - 1);
+                int offset = frame * 3;
+                int current = Math.Max(samples[offset], Math.Max(samples[offset + 1], samples[offset + 2]));
+                if (current >= 20)
+                {
+                    voiced++;
+                    openPeak = Mathf.Max(openPeak, value);
+                }
+                else if (frame >= 2 && current < 3 && Enumerable.Range(offset - 6, 6).All(i => samples[i] < 3))
+                {
+                    pauses++;
+                    pauseLow = Mathf.Min(pauseLow, value);
+                }
+                frames++;
+            }
+            Assert.That(voiced, Is.GreaterThan(0), "Sample at least one audible syllable in this recording.");
+            Assert.That(pauses, Is.GreaterThan(0), "Sample a genuine pause within this recording.");
+            Assert.That(openPeak - pauseLow, Is.GreaterThan(5), role + " articulates on the active line and relaxes in its silence.");
+            Assert.That(frames, Is.GreaterThan(4));
+            Assert.That(high, Is.GreaterThan(5), role + " actually articulates on its visible mesh.");
+            Assert.That(high - low, Is.GreaterThan(4), "The mouth changes shape during this specific line.");
+            Assert.That(source.time > firstTime || !source.isPlaying, Is.True);
+            yield return Click("성경");
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(App.Voice.IsPlaying, Is.False);
+            Assert.That(actor.IsSpeaking, Is.False);
+            Assert.That(vowels.Max(index => face.GetBlendShapeWeight(index)), Is.LessThan(2));
+            Debug.Log($"GOSPEL_CAST_PLAYBACK role={role} clip={clip} frames={frames} min={low:F1} max={high:F1} voiced={voiced} openPeak={openPeak:F1} pauses={pauses} pauseLow={pauseLow:F1}");
+        }
+
         [UnityTest] public IEnumerator FieldConversationPreservesItsPhysicalEncounterAndSaveCursorAcrossBookAndReload()
         {
             yield return ReachFirstField(); yield return ReachNpc();

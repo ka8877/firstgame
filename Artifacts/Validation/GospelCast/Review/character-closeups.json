@@ -1,0 +1,153 @@
+{
+  "versionComparison": [
+    "Previous public Web build at 960x540",
+    "Frozen December 10 game native 1280x720, CastExtra02"
+  ],
+  "method": "Unretouched gameplay captures. For each pair the midpoint between the eyes and the chin set the scale. Both images first resample to the lower native source-pixel density in the pair; both then resize to 64px eye-to-chin. Lanczos for scale; no additional sharpening, tone, or grading. Native lighting, camera, and live expressions vary.",
+  "sources": {
+    "\uc608\uc218\ub2d8 \u00b7 \uc2dc\uc791 \ud654\uba74": [
+      {
+        "source": "title.png",
+        "sha256": "3fbc4d4041b4ffd92494744d2282c2e250aee2716e845b85b1f856e113556329",
+        "viewport": [
+          960,
+          540
+        ],
+        "eyeMid": [
+          669,
+          106
+        ],
+        "chinY": 138,
+        "sourceBox": [
+          616.0,
+          55.0,
+          722.0,
+          170.0
+        ],
+        "samplingPixels": [
+          106,
+          115
+        ]
+      },
+      {
+        "source": "g1-CastExtra02-nazareth-title-adult.png",
+        "sha256": "02c3f2583e9fcaed13999854208da6d32c79e841f9087428ed109ef4d46ce039",
+        "viewport": [
+          1280,
+          720
+        ],
+        "eyeMid": [
+          890,
+          179
+        ],
+        "chinY": 235,
+        "sourceBox": [
+          797.25,
+          89.75,
+          982.75,
+          291.0
+        ],
+        "samplingPixels": [
+          106,
+          115
+        ]
+      }
+    ],
+    "\ub9c8\ub9ac\uc544 \u00b7 \uccab \uc751\ub2f5": [
+      {
+        "source": "mary-answer.png",
+        "sha256": "2ddaa7bcd160dcbfa0b93e649ad70bad99b429352b154bafe62003c9a1492e7e",
+        "viewport": [
+          960,
+          540
+        ],
+        "eyeMid": [
+          536,
+          165
+        ],
+        "chinY": 227,
+        "sourceBox": [
+          433.312,
+          66.188,
+          638.688,
+          289.0
+        ],
+        "samplingPixels": [
+          205,
+          223
+        ]
+      },
+      {
+        "source": "g1-CastExtra02-nazareth-opening-02-mary.png",
+        "sha256": "dce8efa0a22afff12cb3a2bbb8697cd6c04dc4d1f1b8a31d9973b0f58d64796d",
+        "viewport": [
+          1280,
+          720
+        ],
+        "eyeMid": [
+          730,
+          234
+        ],
+        "chinY": 322,
+        "sourceBox": [
+          584.25,
+          93.75,
+          875.75,
+          410.0
+        ],
+        "samplingPixels": [
+          205,
+          223
+        ]
+      }
+    ],
+    "\uc694\uc149 \u00b7 \uc791\uc5c5\uc7a5": [
+      {
+        "source": "joseph-dream.png",
+        "sha256": "d31e9b3aa186af9ce5b0053b4a96130f5f41dadff5ea4cc477bf80377147f8de",
+        "viewport": [
+          960,
+          540
+        ],
+        "eyeMid": [
+          407,
+          173
+        ],
+        "chinY": 212,
+        "sourceBox": [
+          342.406,
+          110.844,
+          471.594,
+          251.0
+        ],
+        "samplingPixels": [
+          129,
+          140
+        ]
+      },
+      {
+        "source": "g1-CastExtra02-nazareth-opening-05-workshop.png",
+        "sha256": "6984f382d3f4b44628d933e0150e210bbe6447e0308f03fe8f304303b13e9cce",
+        "viewport": [
+          1280,
+          720
+        ],
+        "eyeMid": [
+          542,
+          219
+        ],
+        "chinY": 280,
+        "sourceBox": [
+          440.969,
+          121.781,
+          643.031,
+          341.0
+        ],
+        "samplingPixels": [
+          129,
+          140
+        ]
+      }
+    ]
+  }
+}

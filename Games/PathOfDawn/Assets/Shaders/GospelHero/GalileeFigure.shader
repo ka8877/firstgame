@@ -145,11 +145,25 @@ Shader "FirstGame/Galilee/Fitted figure"
                     {
                         // The crown and the shoulder are cut from one piece; its
                         // distinct selvedge is sampled independently below.
-                        half3 dyedLinen = _VeilTint.rgb * (1.33h + threadValue);
-                        diffuse = lerp(dyedLinen, diffuse, .16h);
+                        // The registered rear chart follows the weave across the
+                        // full cut, including its pressed ridges and shaded valleys.
+                        // Retain those long folds instead of filling the hood with
+                        // one uniform pigment as the camera approaches its side.
+                        half3 dyedLinen = _VeilTint.rgb * (1.15h + threadValue);
+                        diffuse = lerp(dyedLinen, diffuse, .73h);
+                        // A narrow secondary woven guard lies just inside the
+                        // hem. Its antialiasing follows screen footprint on WebGL.
+                        float edge = min(i.grain.x,1.-i.grain.x);
+                        float footprint = max(.001, fwidth(edge));
+                        half guard = 1.h - smoothstep(.0016, .0016 + footprint, abs(edge-.047));
+                        half guardPair = 1.h - smoothstep(.0009, .0009 + footprint, abs(edge-.057));
+                        half strength = .53h * (guard + .68h*guardPair)
+                            * (1.h - smoothstep(.91h,.976h,i.grain.y));
+                        diffuse = lerp(diffuse, diffuse*half3(1.36h,1.11h,.77h)
+                            + half3(.060h,.042h,.016h), saturate(strength));
                     }
                 }
-                if(border>.5h) diffuse=SAMPLE_TEXTURE2D_GRAD(_BorderMap,sampler_BorderMap,i.grain,grainDx,grainDy).rgb*half3(.51h,.50h,.44h);
+                if(border>.5h) diffuse=SAMPLE_TEXTURE2D_GRAD(_BorderMap,sampler_BorderMap,i.grain,grainDx,grainDy).rgb*half3(.63h,.60h,.53h);
                 diffuse*=lerp(_Color.rgb,_SkinBalance.rgb,skin);
                 half3 tangent=SafeNormalize(i.tangentWS.xyz-normal*dot(i.tangentWS.xyz,normal));
                 half3 bitangent=cross(normal,tangent)*i.tangentWS.w;

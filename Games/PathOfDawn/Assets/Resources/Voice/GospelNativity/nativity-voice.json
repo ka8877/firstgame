@@ -1,7 +1,7 @@
 {
-  "provider": "Offline MeloTTS Korean",
-  "speakerDescription": "One generic Korean AI narrator; not character actors or a cloned person.",
-  "version": "canon-dialogue-2026-11-09",
+  "provider": "Supertone Supertonic 2 (offline)",
+  "speakerDescription": "Korean dialogue cast with stock female and male speaker embeddings.",
+  "version": "korean-cast-december-2026",
   "lines": [
     {
       "key": "birth-road-bethlehem:1",
@@ -11,7 +11,10 @@
       "text": "마리아여, 두려워하지 마라. 네가 아들을 낳을 것이니 그 이름을 예수라 하여라. 그분은 지극히 높으신 이의 아들이라 불릴 것이며, 그 나라는 끝이 없을 것이다.",
       "speechText": "마리아여, 두려워하지 마라. 네가 아들을 낳을 것이니 그 이름을 예수라 하여라. 그분은 지극히 높으신 이의 아들이라 불릴 것이며, 그 나라는 끝이 없을 것이다.",
       "resourcePath": "Voice/GospelNativity/road-bethlehem-01-fa37471ec8a3",
-      "textSha256": "fa37471ec8a3dcb23790a1a31eda9be6e4ee6b1ea42be80c2e496585b9a419ae"
+      "textSha256": "fa37471ec8a3dcb23790a1a31eda9be6e4ee6b1ea42be80c2e496585b9a419ae",
+      "portraitId": "teacher",
+      "castVoice": "M4",
+      "castRole": "가브리엘"
     },
     {
       "key": "birth-road-bethlehem:2",
@@ -21,7 +24,10 @@
       "text": "저는 주의 여종입니다. 말씀하신 대로 제게 이루어지기를 바랍니다.",
       "speechText": "저는 주의 여종입니다. 말씀하신 대로 제게 이루어지기를 바랍니다.",
       "resourcePath": "Voice/GospelNativity/road-bethlehem-02-b3a8696991a0",
-      "textSha256": "b3a8696991a09f3cb2d65214a63701a5a48389754aa6718ac95fc7442665c064"
+      "textSha256": "b3a8696991a09f3cb2d65214a63701a5a48389754aa6718ac95fc7442665c064",
+      "portraitId": "mary",
+      "castVoice": "F1",
+      "castRole": "마리아"
     },
     {
       "key": "birth-road-bethlehem:5",
@@ -31,7 +37,10 @@
       "text": "다윗의 자손 요셉아, 마리아를 맞아들이기를 두려워하지 마라. 그에게 잉태된 이는 성령으로 된 것이다. 아들의 이름을 예수라 하여라. 그가 자기 백성을 죄에서 구원할 것이다.",
       "speechText": "다윗의 자손 요셉아, 마리아를 맞아들이기를 두려워하지 마라. 그에게 잉태된 이는 성령으로 된 것이다. 아들의 이름을 예수라 하여라. 그가 자기 백성을 죄에서 구원할 것이다.",
       "resourcePath": "Voice/GospelNativity/road-bethlehem-05-9965532da77e",
-      "textSha256": "9965532da77e55183b95b051986aa03773007d0c1fb8019aeeb62dbcd8eb1d45"
+      "textSha256": "9965532da77e55183b95b051986aa03773007d0c1fb8019aeeb62dbcd8eb1d45",
+      "portraitId": "teacher",
+      "castVoice": "M4",
+      "castRole": "주의 사자"
     },
     {
       "key": "birth-road-bethlehem:6",
@@ -41,7 +50,9 @@
       "text": "요셉은 잠에서 깨어 주의 사자가 분부한 대로 마리아를 아내로 맞아들였습니다.",
       "speechText": "요셉은 잠에서 깨어 주의 사자가 분부한 대로 마리아를 아내로 맞아들였습니다.",
       "resourcePath": "Voice/GospelNativity/road-bethlehem-06-db17db69e2a7",
-      "textSha256": "db17db69e2a700d715eb3ba6e71cb9e7425e6b9032f2d1846fcbb7c498dcf835"
+      "textSha256": "db17db69e2a700d715eb3ba6e71cb9e7425e6b9032f2d1846fcbb7c498dcf835",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "birth-birth-manger:0",
@@ -51,7 +62,9 @@
       "text": "베들레헴에서 마리아가 해산할 날이 찼습니다. 마리아는 첫아들을 낳았습니다.",
       "speechText": "베들레헴에서 마리아가 해산할 날이 찼습니다. 마리아는 첫아들을 낳았습니다.",
       "resourcePath": "Voice/GospelNativity/birth-manger-00-83ef0c24dff9",
-      "textSha256": "83ef0c24dff999e040bc1ffba2654a93927d4f526eea47da32e07d6ca0b7871b"
+      "textSha256": "83ef0c24dff999e040bc1ffba2654a93927d4f526eea47da32e07d6ca0b7871b",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "birth-birth-manger:1",
@@ -61,7 +74,9 @@
       "text": "사관에는 머물 곳이 없었습니다. 마리아는 아기를 강보로 싸서 구유에 뉘었습니다.",
       "speechText": "사관에는 머물 곳이 없었습니다. 마리아는 아기를 강보로 싸서 구유에 뉘었습니다.",
       "resourcePath": "Voice/GospelNativity/birth-manger-01-3e61e2261a78",
-      "textSha256": "3e61e2261a780acd6e54b5559c16a105467bb9ae761390baf697f313705d6856"
+      "textSha256": "3e61e2261a780acd6e54b5559c16a105467bb9ae761390baf697f313705d6856",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "birth-night-shepherds:0",
@@ -71,7 +86,9 @@
       "text": "그 지경에는 목자들이 있었습니다. 그들은 밖에서 밤을 지새우며 양 떼를 지키고 있었습니다. 일하던 그 밤, 뜻밖의 만남이 찾아옵니다.",
       "speechText": "그 지경에는 목자들이 있었습니다. 그들은 밖에서 밤을 지새우며 양 떼를 지키고 있었습니다. 일하던 그 밤, 뜻밖의 만남이 찾아옵니다.",
       "resourcePath": "Voice/GospelNativity/night-shepherds-00-3fda8f1d2dc2",
-      "textSha256": "3fda8f1d2dc2d687920826229d0ff4a830c348d2c7f718ed5b8ca4c8adbb7425"
+      "textSha256": "3fda8f1d2dc2d687920826229d0ff4a830c348d2c7f718ed5b8ca4c8adbb7425",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "birth-birth-good-news:1",
@@ -79,9 +96,12 @@
       "beatIndex": 1,
       "speaker": "천사",
       "text": "무서워 말라 보라 내가 온 백성에게 미칠 큰 기쁨의 좋은 소식을 너희에게 전하노라",
-      "speechText": "무서워 말라 보라 내가 온 백성에게 미칠 큰 기쁨의 좋은 소식을 너희에게 전하노라",
+      "speechText": "무서워 말라. 보라, 내가 온 백성에게 미칠 큰 기쁨의 좋은 소식을 너희에게 전하노라.",
       "resourcePath": "Voice/GospelNativity/birth-good-news-01-d22366959279",
-      "textSha256": "d22366959279f133782b92e30807ec04c01ba61ea77e9c5e7fe98eabb359883d"
+      "textSha256": "d22366959279f133782b92e30807ec04c01ba61ea77e9c5e7fe98eabb359883d",
+      "portraitId": "teacher",
+      "castVoice": "M4",
+      "castRole": "천사"
     },
     {
       "key": "birth-birth-good-news:2",
@@ -89,9 +109,12 @@
       "beatIndex": 2,
       "speaker": "천사",
       "text": "오늘날 다윗의 동네에 너희를 위하여 구주가 나셨으니 곧 그리스도 주시니라",
-      "speechText": "오늘날 다윗의 동네에 너희를 위하여 구주가 나셨으니 곧 그리스도 주시니라",
+      "speechText": "오늘날 다윗의 동네에 너희를 위하여 구주가 나셨으니, 곧 그리스도 주시니라.",
       "resourcePath": "Voice/GospelNativity/birth-good-news-02-2f261065156d",
-      "textSha256": "2f261065156de4b7dc5fffcd9d5e203693e9f6683ea6cbab966a249c962bc1b4"
+      "textSha256": "2f261065156de4b7dc5fffcd9d5e203693e9f6683ea6cbab966a249c962bc1b4",
+      "portraitId": "teacher",
+      "castVoice": "M4",
+      "castRole": "천사"
     },
     {
       "key": "birth-birth-good-news:3",
@@ -101,7 +124,10 @@
       "text": "강보에 싸여 구유에 누인 아기를 찾을 것이다. 그것이 너희에게 표적이 될 것이다.",
       "speechText": "강보에 싸여 구유에 누인 아기를 찾을 것이다. 그것이 너희에게 표적이 될 것이다.",
       "resourcePath": "Voice/GospelNativity/birth-good-news-03-6e1da0dfa95e",
-      "textSha256": "6e1da0dfa95e419e532aa837b7fd5ece9bd4519f769a84a096ad093dcfb19763"
+      "textSha256": "6e1da0dfa95e419e532aa837b7fd5ece9bd4519f769a84a096ad093dcfb19763",
+      "portraitId": "teacher",
+      "castVoice": "M4",
+      "castRole": "천사"
     },
     {
       "key": "birth-birth-good-news:4",
@@ -111,7 +137,10 @@
       "text": "지극히 높은 곳에서는 하나님께 영광! 땅에서는 하나님이 기뻐하시는 사람들에게 평화!",
       "speechText": "지극히 높은 곳에서는 하나님께 영광! 땅에서는 하나님이 기뻐하시는 사람들에게 평화!",
       "resourcePath": "Voice/GospelNativity/birth-good-news-04-17822656e72c",
-      "textSha256": "17822656e72c07a6c1bbb8c1b6ef21bceb0fc0a46413dad6ffb10129e7b6a581"
+      "textSha256": "17822656e72c07a6c1bbb8c1b6ef21bceb0fc0a46413dad6ffb10129e7b6a581",
+      "portraitId": "teacher",
+      "castVoice": "M1",
+      "castRole": "천군"
     },
     {
       "key": "birth-manger-witnesses:0",
@@ -121,7 +150,10 @@
       "text": "이제 베들레헴까지 가서 주께서 우리에게 알리신바 이 이루어진 일을 보자",
       "speechText": "이제 베들레헴까지 가서 주께서 우리에게 알리신바 이 이루어진 일을 보자",
       "resourcePath": "Voice/GospelNativity/manger-witnesses-00-a5dbd99a6db2",
-      "textSha256": "a5dbd99a6db27138897dfc18c01b285c519b0706297fec5effe59e1b4c78e325"
+      "textSha256": "a5dbd99a6db27138897dfc18c01b285c519b0706297fec5effe59e1b4c78e325",
+      "portraitId": "teacher",
+      "castVoice": "M1",
+      "castRole": "목자들"
     },
     {
       "key": "birth-birth-remembered:0",
@@ -131,7 +163,9 @@
       "text": "마리아는 이 모든 말을 마음에 지키어 생각했습니다. 찾아온 사람들의 말과 아기의 모습을 서둘러 지나치지 않고, 마음에 두었습니다.",
       "speechText": "마리아는 이 모든 말을 마음에 지키어 생각했습니다. 찾아온 사람들의 말과 아기의 모습을 서둘러 지나치지 않고, 마음에 두었습니다.",
       "resourcePath": "Voice/GospelNativity/birth-remembered-00-3dd516201b7b",
-      "textSha256": "3dd516201b7bcef679fb999c71d5f76f0b9a97d551d3581d110549b7f46f8939"
+      "textSha256": "3dd516201b7bcef679fb999c71d5f76f0b9a97d551d3581d110549b7f46f8939",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "birth-name-jesus:0",
@@ -141,7 +175,9 @@
       "text": "할례할 팔 일이 되었습니다. 아기의 이름을 예수라 하였습니다. 수태하기 전에 천사가 일러 준 이름입니다.",
       "speechText": "할례할 팔 일이 되었습니다. 아기의 이름을 예수라 하였습니다. 수태하기 전에 천사가 일러 준 이름입니다.",
       "resourcePath": "Voice/GospelNativity/name-jesus-00-4afc7973695f",
-      "textSha256": "4afc7973695f46bf9a19b23e5e5bddc1e43d18048ddb8213c72568ea0293f7b4"
+      "textSha256": "4afc7973695f46bf9a19b23e5e5bddc1e43d18048ddb8213c72568ea0293f7b4",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "birth-temple-dedication:0",
@@ -151,7 +187,9 @@
       "text": "모세의 법대로 결례의 날이 차자, 부모는 아기를 데리고 예루살렘으로 올라갔습니다.",
       "speechText": "모세의 법대로 결례의 날이 차자, 부모는 아기를 데리고 예루살렘으로 올라갔습니다.",
       "resourcePath": "Voice/GospelNativity/temple-dedication-00-cd9bc9612973",
-      "textSha256": "cd9bc9612973169eb9b5da8e9ffb273e4df95a212380f79b054d5cfa1a93af21"
+      "textSha256": "cd9bc9612973169eb9b5da8e9ffb273e4df95a212380f79b054d5cfa1a93af21",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "birth-simeon-peace:2",
@@ -161,7 +199,10 @@
       "text": "주재여 이제는 말씀하신대로 종을 평안히 놓아 주시는도다",
       "speechText": "주재여 이제는 말씀하신대로 종을 평안히 놓아 주시는도다",
       "resourcePath": "Voice/GospelNativity/simeon-peace-02-286a39639608",
-      "textSha256": "286a39639608ffa1c44a50623404338fc9e8c32146f3e1e7d91fd1df59f528f9"
+      "textSha256": "286a39639608ffa1c44a50623404338fc9e8c32146f3e1e7d91fd1df59f528f9",
+      "portraitId": "teacher",
+      "castVoice": "M5",
+      "castRole": "시므온"
     },
     {
       "key": "birth-simeon-peace:3",
@@ -171,7 +212,10 @@
       "text": "내 눈이 주의 구원을 보았사오니",
       "speechText": "내 눈이 주의 구원을 보았사오니",
       "resourcePath": "Voice/GospelNativity/simeon-peace-03-ace5ffd6fce4",
-      "textSha256": "ace5ffd6fce478c44c98fa8e66392a02f643a848585af90e2860002d124e6638"
+      "textSha256": "ace5ffd6fce478c44c98fa8e66392a02f643a848585af90e2860002d124e6638",
+      "portraitId": "teacher",
+      "castVoice": "M5",
+      "castRole": "시므온"
     },
     {
       "key": "birth-simeon-peace:5",
@@ -181,7 +225,10 @@
       "text": "이방을 비추는 빛이요 주의 백성 이스라엘의 영광이니이다",
       "speechText": "이방을 비추는 빛이요 주의 백성 이스라엘의 영광이니이다",
       "resourcePath": "Voice/GospelNativity/simeon-peace-05-5bb9a1bc6ece",
-      "textSha256": "5bb9a1bc6eceef3a3bde9fdbcf273d6b320c0bfe583ce1a598bb7348d7b612b0"
+      "textSha256": "5bb9a1bc6eceef3a3bde9fdbcf273d6b320c0bfe583ce1a598bb7348d7b612b0",
+      "portraitId": "teacher",
+      "castVoice": "M5",
+      "castRole": "시므온"
     },
     {
       "key": "birth-anna-thanksgiving:1",
@@ -191,7 +238,9 @@
       "text": "안나는 마침 그때에 나아와 하나님께 감사했습니다. 그리고 예루살렘의 구속을 바라는 모든 사람에게 이 아기에 대하여 말했습니다.",
       "speechText": "안나는 마침 그때에 나아와 하나님께 감사했습니다. 그리고 예루살렘의 구속을 바라는 모든 사람에게 이 아기에 대하여 말했습니다.",
       "resourcePath": "Voice/GospelNativity/anna-thanksgiving-01-4c72dd0997b1",
-      "textSha256": "4c72dd0997b1cc8d07617d4219d06d3cc65ee08933aed94c64ad74ac35f28ca6"
+      "textSha256": "4c72dd0997b1cc8d07617d4219d06d3cc65ee08933aed94c64ad74ac35f28ca6",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "birth-nazareth-growth:0",
@@ -201,7 +250,9 @@
       "text": "동방에서 온 박사들이 아기와 마리아가 있는 집에 들어가 경배하고 예물을 드렸습니다.",
       "speechText": "동방에서 온 박사들이 아기와 마리아가 있는 집에 들어가 경배하고 예물을 드렸습니다.",
       "resourcePath": "Voice/GospelNativity/nazareth-growth-00-185b6266a89e",
-      "textSha256": "185b6266a89e5d94dab3c134c7ebb11fdc21d56350a3500e34c797da2ebda30c"
+      "textSha256": "185b6266a89e5d94dab3c134c7ebb11fdc21d56350a3500e34c797da2ebda30c",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "birth-nazareth-growth:3",
@@ -211,7 +262,9 @@
       "text": "헤롯이 죽은 뒤, 요셉은 아기와 그 어머니를 데리고 돌아옵니다. 유대로 가기를 두려워한 그는 꿈의 지시를 따라 갈릴리로 물러가 나사렛에 살았습니다.",
       "speechText": "헤롯이 죽은 뒤, 요셉은 아기와 그 어머니를 데리고 돌아옵니다. 유대로 가기를 두려워한 그는 꿈의 지시를 따라 갈릴리로 물러가 나사렛에 살았습니다.",
       "resourcePath": "Voice/GospelNativity/nazareth-growth-03-cb2595204f03",
-      "textSha256": "cb2595204f03f2e7e17852d3e928aab29781d0fffe3651e7867e6baad392b201"
+      "textSha256": "cb2595204f03f2e7e17852d3e928aab29781d0fffe3651e7867e6baad392b201",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "birth-nazareth-growth:4",
@@ -221,7 +274,9 @@
       "text": "나사렛에서 아기가 자라며 강하여지고 지혜가 충족했습니다. 하나님의 은혜가 그 위에 있었습니다.",
       "speechText": "나사렛에서 아기가 자라며 강하여지고 지혜가 충족했습니다. 하나님의 은혜가 그 위에 있었습니다.",
       "resourcePath": "Voice/GospelNativity/nazareth-growth-04-10904202c7c9",
-      "textSha256": "10904202c7c9c447572e7164e0626bd8153fc6b8f1442a980b48153afa28f197"
+      "textSha256": "10904202c7c9c447572e7164e0626bd8153fc6b8f1442a980b48153afa28f197",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "birth-road-bethlehem:0",
@@ -229,9 +284,11 @@
       "beatIndex": 0,
       "speaker": "이야기",
       "text": "갈릴리 나사렛. 마리아는 다윗의 집안 사람 요셉과 정혼한 처녀였습니다.",
-      "speechText": "갈릴리 나사렛. 마리아는 다윗의 집안 사람 요셉과 정혼한 처녀였습니다.",
+      "speechText": "갈릴리 나사렛. 마리아는, 다윗의 집안 사람 요셉과 정혼한 처녀였습니다.",
       "resourcePath": "Voice/GospelNativity/road-bethlehem-00-2e586e8e428c",
-      "textSha256": "2e586e8e428cde01d872189d3e484fe3a20c0bf2204741bf6c8b83aafd32ab9b"
+      "textSha256": "2e586e8e428cde01d872189d3e484fe3a20c0bf2204741bf6c8b83aafd32ab9b",
+      "castVoice": "F3",
+      "castRole": "이야기"
     },
     {
       "key": "parents-reunite:0",
@@ -239,9 +296,12 @@
       "beatIndex": 0,
       "speaker": "마리아",
       "text": "아이야 어찌하여 우리에게 이렇게 하였느냐 보라 네 아버지와 내가 근심하여 너를 찾았노라",
-      "speechText": "아이야 어찌하여 우리에게 이렇게 하였느냐 보라 네 아버지와 내가 근심하여 너를 찾았노라",
+      "speechText": "아이야, 어찌하여 우리에게 이렇게 하였느냐? 보라, 네 아버지와 내가 근심하여 너를 찾았노라.",
       "resourcePath": "Voice/GospelNativity/parents-reunite-00-d23b88835379",
-      "textSha256": "d23b888353794ab3e43b9a606dd928b1fa3f8fd8bee081c0024d426c8ab327ec"
+      "textSha256": "d23b888353794ab3e43b9a606dd928b1fa3f8fd8bee081c0024d426c8ab327ec",
+      "portraitId": "mary",
+      "castVoice": "F1",
+      "castRole": "마리아"
     },
     {
       "key": "parents-reunite:1",
@@ -249,9 +309,12 @@
       "beatIndex": 1,
       "speaker": "예수님",
       "text": "어찌하여 나를 찾으셨나이까 내가 내 아버지 집에 있어야 될 줄을 알지 못하셨나이까",
-      "speechText": "어찌하여 나를 찾으셨나이까 내가 내 아버지 집에 있어야 될 줄을 알지 못하셨나이까",
+      "speechText": "어찌하여 나를 찾으셨나이까? 내가 내 아버지 집에 있어야 될 줄을 알지 못하셨나이까?",
       "resourcePath": "Voice/GospelNativity/parents-reunite-01-1d4ab74951fe",
-      "textSha256": "1d4ab74951fe28c0a48f13ae4cb70b27f1097890fddb7026cb24b711df9923a1"
+      "textSha256": "1d4ab74951fe28c0a48f13ae4cb70b27f1097890fddb7026cb24b711df9923a1",
+      "portraitId": "jesus",
+      "castVoice": "M1",
+      "castRole": "어린 예수"
     },
     {
       "key": "baptism-request:0",
@@ -261,7 +324,10 @@
       "text": "내가 당신에게 세례를 받아야 할 터인데 당신이 내게로 오시나이까",
       "speechText": "내가 당신에게 세례를 받아야 할 터인데 당신이 내게로 오시나이까",
       "resourcePath": "Voice/GospelNativity/baptism-request-00-86acca118e50",
-      "textSha256": "86acca118e5017a21e98d82d4490e6334bf5273c0423088ba850abbcb9b3cd20"
+      "textSha256": "86acca118e5017a21e98d82d4490e6334bf5273c0423088ba850abbcb9b3cd20",
+      "portraitId": "teacher",
+      "castVoice": "M2",
+      "castRole": "세례 요한"
     },
     {
       "key": "baptism-request:1",
@@ -269,9 +335,12 @@
       "beatIndex": 1,
       "speaker": "예수님",
       "text": "이제 허락하라 우리가 이와 같이 하여 모든 의를 이루는 것이 합당하니라",
-      "speechText": "이제 허락하라 우리가 이와 같이 하여 모든 의를 이루는 것이 합당하니라",
+      "speechText": "이제 허락하라. 우리가 이와 같이 하여 모든 의를 이루는 것이 합당하니라.",
       "resourcePath": "Voice/GospelNativity/baptism-request-01-f2e5acfb5d9c",
-      "textSha256": "f2e5acfb5d9c3464756231ae17ed0f3ec65d75e5d9475637d8c6ca8236e35c0c"
+      "textSha256": "f2e5acfb5d9c3464756231ae17ed0f3ec65d75e5d9475637d8c6ca8236e35c0c",
+      "portraitId": "jesus",
+      "castVoice": "M3",
+      "castRole": "성인 예수"
     },
     {
       "key": "baptism-water:1",
@@ -281,7 +350,231 @@
       "text": "이는 내 사랑하는 아들이요 내 기뻐하는 자라",
       "speechText": "이는 내 사랑하는 아들이요 내 기뻐하는 자라",
       "resourcePath": "Voice/GospelNativity/baptism-water-01-81e85fd90c68",
-      "textSha256": "81e85fd90c683454d2fff1d5ea1b394085bd853c72c4d32de15795e42aaf854a"
+      "textSha256": "81e85fd90c683454d2fff1d5ea1b394085bd853c72c4d32de15795e42aaf854a",
+      "portraitId": "teacher",
+      "castVoice": "M5",
+      "castRole": "하늘에서 들린 소리"
+    },
+    {
+      "key": "birth-road-bethlehem:9",
+      "questId": "birth-road-bethlehem",
+      "beatIndex": 9,
+      "speaker": "요셉",
+      "text": "베들레헴으로 가야 하오. 함께 길을 떠납시다.",
+      "speechText": "베들레헴으로 가야 하오. 함께 길을 떠납시다.",
+      "resourcePath": "Voice/GospelNativity/birth-road-bethlehem-09-7c38a1d16848",
+      "textSha256": "7c38a1d168489777cbcf409ddc7bf09b3870d6924e51936c45850c1f8b1c0923",
+      "portraitId": "joseph",
+      "castVoice": "M2",
+      "castRole": "요셉"
+    },
+    {
+      "key": "birth-birth-manger:2",
+      "questId": "birth-birth-manger",
+      "beatIndex": 2,
+      "speaker": "마리아",
+      "text": "이 작은 아기를 품에 안고, 조심스럽게 강보로 감싸겠어요.",
+      "speechText": "이 작은 아기를 품에 안고, 조심스럽게 강보로 감싸겠어요.",
+      "resourcePath": "Voice/GospelNativity/birth-birth-manger-02-dda4f9959dc9",
+      "textSha256": "dda4f9959dc99db65932afe598765daaf06b62565893afdefddbab45370d77dc",
+      "portraitId": "mary",
+      "castVoice": "F1",
+      "castRole": "마리아"
+    },
+    {
+      "key": "birth-night-shepherds:2",
+      "questId": "birth-night-shepherds",
+      "beatIndex": 2,
+      "speaker": "목자",
+      "text": "저 빛을 보아! 무슨 일이 일어난 걸까?",
+      "speechText": "저 빛을 보아! 무슨 일이 일어난 걸까?",
+      "resourcePath": "Voice/GospelNativity/birth-night-shepherds-02-26667a010fb3",
+      "textSha256": "26667a010fb3d444c9a739c3ebf6106de56eeb91c85cd758db31805ca9373a71",
+      "portraitId": "teacher",
+      "castVoice": "M1",
+      "castRole": "목자"
+    },
+    {
+      "key": "birth-birth-remembered:2",
+      "questId": "birth-birth-remembered",
+      "beatIndex": 2,
+      "speaker": "마리아",
+      "text": "오늘 들은 말들을 오래 마음에 간직하겠어요.",
+      "speechText": "오늘 들은 말들을 오래 마음에 간직하겠어요.",
+      "resourcePath": "Voice/GospelNativity/birth-birth-remembered-02-c0025647c985",
+      "textSha256": "c0025647c9859787564147aa9fcf4f8ef0dc6c8f5c1f7e66f7c4202e2c35dc70",
+      "portraitId": "mary",
+      "castVoice": "F1",
+      "castRole": "마리아"
+    },
+    {
+      "key": "birth-name-jesus:1",
+      "questId": "birth-name-jesus",
+      "beatIndex": 1,
+      "speaker": "요셉",
+      "text": "이 아기의 이름을 예수라 하겠소.",
+      "speechText": "이 아기의 이름을 예수라 하겠소.",
+      "resourcePath": "Voice/GospelNativity/birth-name-jesus-01-7a8bd949ae32",
+      "textSha256": "7a8bd949ae326c7b8ac09c8955576ca462a1948bfcfd385efe0075b67738368c",
+      "portraitId": "joseph",
+      "castVoice": "M2",
+      "castRole": "요셉"
+    },
+    {
+      "key": "birth-temple-dedication:3",
+      "questId": "birth-temple-dedication",
+      "beatIndex": 3,
+      "speaker": "요셉",
+      "text": "아기를 데리고 성전으로 갑시다. 율법에 기록된 대로 행해야겠소.",
+      "speechText": "아기를 데리고 성전으로 갑시다. 율법에 기록된 대로 행해야겠소.",
+      "resourcePath": "Voice/GospelNativity/birth-temple-dedication-03-2499c59d972a",
+      "textSha256": "2499c59d972a77a4a9893efe705471e62b111cfd49ca5cddb8b4781d9160b5a1",
+      "portraitId": "joseph",
+      "castVoice": "M2",
+      "castRole": "요셉"
+    },
+    {
+      "key": "birth-simeon-peace:4",
+      "questId": "birth-simeon-peace",
+      "beatIndex": 4,
+      "speaker": "시므온",
+      "text": "이는 만민 앞에 예비하신 것이요",
+      "speechText": "이는 만민 앞에 예비하신 것이요",
+      "resourcePath": "Voice/GospelNativity/birth-simeon-peace-04-112f25d15f58",
+      "textSha256": "112f25d15f58c88ff1532826b2fe2e6bd694947b6f1fbb655fefb9ec2b1148b1",
+      "portraitId": "teacher",
+      "castVoice": "M5",
+      "castRole": "시므온"
+    },
+    {
+      "key": "nazareth-departure:0",
+      "questId": "nazareth-departure",
+      "beatIndex": 0,
+      "speaker": "요셉",
+      "text": "유월절 길을 떠날 채비가 되었니? 예루살렘까지 함께 가자.",
+      "speechText": "유월절 길을 떠날 채비가 되었니? 예루살렘까지 함께 가자.",
+      "resourcePath": "Voice/GospelNativity/nazareth-departure-00-d646151f1b6f",
+      "textSha256": "d646151f1b6fecd1deb91bb29d6b774959e8fad07d3b995c6a8c4e369576d2d8",
+      "portraitId": "joseph",
+      "castVoice": "M2",
+      "castRole": "요셉"
+    },
+    {
+      "key": "nazareth-departure:1",
+      "questId": "nazareth-departure",
+      "beatIndex": 1,
+      "speaker": "요셉",
+      "text": "샘가에 마리아가 기다리고 있단다. 먼저 가서 만나 보렴.",
+      "speechText": "샘가에 마리아가 기다리고 있단다. 먼저 가서 만나 보렴.",
+      "resourcePath": "Voice/GospelNativity/nazareth-departure-01-6ec398ae3e45",
+      "textSha256": "6ec398ae3e4559e0ce39630f5dd53f0b316a6fc31998a607ac9693cb2b975591",
+      "portraitId": "joseph",
+      "castVoice": "M2",
+      "castRole": "요셉"
+    },
+    {
+      "key": "pilgrim-spring:0",
+      "questId": "pilgrim-spring",
+      "beatIndex": 0,
+      "speaker": "마리아",
+      "text": "왔구나. 유월절을 지키러 예루살렘으로 올라가자.",
+      "speechText": "왔구나. 유월절을 지키러 예루살렘으로 올라가자.",
+      "resourcePath": "Voice/GospelNativity/pilgrim-spring-00-dafae349ab49",
+      "textSha256": "dafae349ab49538659a2acca08b5aa05bb1885eac6a6599ee8ccba2f7843e9fb",
+      "portraitId": "mary",
+      "castVoice": "F1",
+      "castRole": "마리아"
+    },
+    {
+      "key": "pilgrim-spring:1",
+      "questId": "pilgrim-spring",
+      "beatIndex": 1,
+      "speaker": "마리아",
+      "text": "이 길을 따라 성전 뜰로 가자. 내 곁으로 오렴.",
+      "speechText": "이 길을 따라 성전 뜰로 가자. 내 곁으로 오렴.",
+      "resourcePath": "Voice/GospelNativity/pilgrim-spring-01-ec51b0575548",
+      "textSha256": "ec51b0575548e7e540f1169c6bfaa14c2fe491406a46c3a8d05cfd95cc3ed759",
+      "portraitId": "mary",
+      "castVoice": "F1",
+      "castRole": "마리아"
+    },
+    {
+      "key": "festival-courtyard:0",
+      "questId": "festival-courtyard",
+      "beatIndex": 0,
+      "speaker": "성전 길잡이",
+      "text": "유월절을 지키러 오셨군요. 성전 뜰은 이쪽입니다.",
+      "speechText": "유월절을 지키러 오셨군요. 성전 뜰은 이쪽입니다.",
+      "resourcePath": "Voice/GospelNativity/festival-courtyard-00-7a2b5a680ada",
+      "textSha256": "7a2b5a680ada18c1740fc1e462abc0c264e4696fdf09138b5c7a7dc4fa6036c1",
+      "portraitId": "teacher",
+      "castVoice": "M3",
+      "castRole": "성전 길잡이"
+    },
+    {
+      "key": "listening-court:0",
+      "questId": "listening-court",
+      "beatIndex": 0,
+      "speaker": "성전의 선생",
+      "text": "이야기를 듣고 싶으냐? 안쪽에 선생들이 모여 있단다.",
+      "speechText": "이야기를 듣고 싶으냐? 안쪽에 선생들이 모여 있단다.",
+      "resourcePath": "Voice/GospelNativity/listening-court-00-0b1977817fcd",
+      "textSha256": "0b1977817fcda851834e7243a2914f2449790fec8bf8144fb488ed719acd9fb6",
+      "portraitId": "teacher",
+      "castVoice": "M5",
+      "castRole": "성전의 선생"
+    },
+    {
+      "key": "listening-court:1",
+      "questId": "listening-court",
+      "beatIndex": 1,
+      "speaker": "성전의 선생",
+      "text": "회랑을 따라 들어오렴. 함께 앉을 자리가 있단다.",
+      "speechText": "회랑을 따라, 들어오렴. 함께 앉을 자리가 있단다.",
+      "resourcePath": "Voice/GospelNativity/listening-court-01-ab9e8d2c999f",
+      "textSha256": "ab9e8d2c999fc89ce4679845eff1fa30396bcc831e00af23db77e76c9ea8e98a",
+      "portraitId": "teacher",
+      "castVoice": "M5",
+      "castRole": "성전의 선생"
+    },
+    {
+      "key": "teachers-circle:1",
+      "questId": "teachers-circle",
+      "beatIndex": 1,
+      "speaker": "율법 선생",
+      "text": "어린 네게서 이런 대답을 듣다니, 놀랍구나.",
+      "speechText": "어린 네게서 이런 대답을 듣다니, 놀랍구나.",
+      "resourcePath": "Voice/GospelNativity/teachers-circle-01-b208557f57c3",
+      "textSha256": "b208557f57c3a166e93c8d7de56eca4f812f36a7e8e5a06feb26f9985bc72c11",
+      "portraitId": "teacher",
+      "castVoice": "M2",
+      "castRole": "율법 선생"
+    },
+    {
+      "key": "nazareth-return:0",
+      "questId": "nazareth-return",
+      "beatIndex": 0,
+      "speaker": "요셉",
+      "text": "이제 나사렛으로 돌아가자. 내 곁으로 오렴.",
+      "speechText": "이제 나사렛으로 돌아가자. 내 곁으로 오렴.",
+      "resourcePath": "Voice/GospelNativity/nazareth-return-00-8589b62affa6",
+      "textSha256": "8589b62affa67689a603b5685624628cc2948250ab00ee6462d27c62db1cc499",
+      "portraitId": "joseph",
+      "castVoice": "M2",
+      "castRole": "요셉"
+    },
+    {
+      "key": "adult-jordan-road:1",
+      "questId": "adult-jordan-road",
+      "beatIndex": 1,
+      "speaker": "요단 길잡이",
+      "text": "나무 그늘을 지나 강가로 가 보세요. 그곳에 요한이 있습니다.",
+      "speechText": "나무 그늘을 지나 강가로 가 보세요. 그곳에 요한이 있습니다.",
+      "resourcePath": "Voice/GospelNativity/adult-jordan-road-01-585dc23bb011",
+      "textSha256": "585dc23bb011c79bc82a431c1252484379a7656b66d9f79254dbf8048705301b",
+      "portraitId": "teacher",
+      "castVoice": "M4",
+      "castRole": "요단 길잡이"
     }
   ]
 }

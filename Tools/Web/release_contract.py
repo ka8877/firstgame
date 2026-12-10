@@ -229,7 +229,17 @@ GOSPEL_VISITATION = {
 }
 
 
+GOSPEL_CAST = {
+    **GOSPEL_VISITATION,
+    'name': 'gospel-cast',
+    'revisions': {**GOSPEL_VISITATION['revisions'], 'PathOfDawn': 'gospel-cast-2026-12-10'},
+    'reportRoots': {**GOSPEL_VISITATION['reportRoots'], 'PathOfDawn': 'Artifacts/Validation/GospelCast'},
+}
+
+
 def contract(name):
+    if name == 'gospel-cast':
+        return GOSPEL_CAST
     if name == 'gospel-visitation':
         return GOSPEL_VISITATION
     if name == 'gospel-nazareth-opening':

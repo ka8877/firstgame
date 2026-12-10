@@ -282,6 +282,7 @@ public static class GospelSculptedCastBaker
         mat.shader = shader;
         mat.SetColor("_Color", part == "teeth" ? new Color(.77f, .70f, .62f) : Color.white);
         mat.SetFloat("_SurfaceKind", skin ? 0 : fiber ? 1 : eyes ? 2 : 3);
+        if (eyes && id == "JesusAdult") mat.SetFloat("_IrisCenterY", .256f);
         mat.SetFloat("_Cull", fiber ? 0 : 2);
         mat.SetFloat("_Cutoff", part == "brows" ? .15f : part == "lashes" ? .18f : .25f);
         mat.SetFloat("_ReliefStrength", skin ? .36f : 0f);

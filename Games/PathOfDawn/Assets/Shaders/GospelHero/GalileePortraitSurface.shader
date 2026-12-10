@@ -16,6 +16,7 @@ Shader "FirstGame/Galilee/Portrait surface"
         [HideInInspector] _ZWrite("Write depth", Float) = 1
         _ReliefStrength("Relief strength", Range(0,1)) = 0
         [Enum(Skin,0,Fiber,1,Eye,2,Enamel,3)] _SurfaceKind("Surface", Float) = 0
+        _IrisCenterY("Iris atlas center Y", Float) = .298
         _Cutoff("Strand cutout", Range(0,1)) = .26
         [Toggle(_ALPHATEST_ON)] _AlphaClip("Cutout", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Culling", Float) = 2
@@ -48,7 +49,7 @@ Shader "FirstGame/Galilee/Portrait surface"
             CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST, _GroomPigment_TexelSize, _Color, _BaseColor;
             float _GroomHairline, _StrokeOpacity, _SrcBlend, _DstBlend, _ZWrite;
-            float _ReliefStrength, _SurfaceKind, _Cutoff, _Cull, _AlphaClip, _HasGroomPigment;
+            float _ReliefStrength, _SurfaceKind, _Cutoff, _Cull, _AlphaClip, _HasGroomPigment, _IrisCenterY;
             CBUFFER_END
             struct Vertex {float4 p:POSITION; float3 n:NORMAL; float4 t:TANGENT; float2 uv:TEXCOORD0; float4 painting:TEXCOORD1; float4 fitUV:TEXCOORD2;float2 fitWeight:TEXCOORD3;};
             struct Varyings {float4 p:SV_POSITION; float3 world:TEXCOORD0; half3 n:TEXCOORD1;
@@ -73,7 +74,7 @@ Shader "FirstGame/Galilee/Portrait surface"
                     half3 scatter = CastSkinDiffuse(nl) * lerp(.19h, 1.h, visibility);
                     // Broad moisture and a smaller surface reflection reveal soft changes
                     // of plane at the lid, lip and nose without a painted white stripe.
-                    half spec = .025h * pow(nh, 22.h) + .024h * pow(nh, 78.h);
+                    half spec = .030h * pow(nh, 19.h) + .031h * pow(nh, 76.h);
                     return incident * (.91h * pigment * scatter + spec * visibility * saturate(nl * 3.h));
                 }
                 if (_SurfaceKind < 1.5h)
@@ -81,15 +82,20 @@ Shader "FirstGame/Galilee/Portrait surface"
                     // The long highlight runs across a lock, and falls away as it turns
                     // away from the light. The width is independent of the card triangle.
                     half along = dot(strand, midway);
-                    half band = pow(saturate(1.h - along * along), 28.h);
-                    half3 sheen = (.025h + pigment * .19h) * band * wrap;
+                    half band = pow(saturate(1.h - along * along), 24.h);
+                    half reflected = dot(normalize(strand + normal * .22h), midway);
+                    half warmBand = pow(saturate(1.h - reflected * reflected), 12.h);
+                    half3 sheen = ((.021h + pigment * .22h) * band
+                        + pigment * half3(.18h, .105h, .069h) * warmBand) * wrap;
                     return incident * (pigment * (.86h * wrap) * lerp(.22h, 1.h, visibility)
                         + sheen * visibility);
                 }
                 if (_SurfaceKind < 2.5h)
                 {
-                    half peak = lerp(155.h, 34.h, glintWidth);
-                    half reflection = pow(nh, peak) * lerp(.79h, .16h, glintWidth);
+                    // Antialias the pinpoint reflection without turning it into a broad
+                    // grey film when the iris is only a few pixels wide.
+                    half peak = lerp(380.h, 118.h, glintWidth);
+                    half reflection = pow(nh, peak) * lerp(.62h, .105h, glintWidth);
                     return incident * visibility * (.76h * pigment * saturate((nl + .38h) / 1.38h)
                         + reflection * saturate(nl * 5.h));
                 }
@@ -106,8 +112,8 @@ Shader "FirstGame/Galilee/Portrait surface"
             {
                 bool eye = _SurfaceKind > 1.5h && _SurfaceKind < 2.5h;
                 // The two fitted corneas have separate pivots and the same planar iris UV.
-                const float2 irisCenter = float2(.287, .29);
-                float2 pigmentUV = eye ? irisCenter + (i.uv - irisCenter) * .865 : i.uv;
+                float2 irisCenter = float2(.287, _IrisCenterY);
+                float2 pigmentUV = eye ? irisCenter + (i.uv - irisCenter) * .97 : i.uv;
                 half4 surface=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,pigmentUV)*_Color;
                 half strandAlpha=surface.a;
                 #if defined(_ALPHATEST_ON)
@@ -152,14 +158,20 @@ Shader "FirstGame/Galilee/Portrait surface"
                 float3 broadNormal = n;
                 float3 t=PortraitDirection(i.t.xyz - n * dot(n, i.t.xyz));
                 float3 b=PortraitDirection(cross(n,t))*i.t.w;
+                half faceVisibility = 1.h;
                 if (_ReliefStrength>0) {
-                    half2 detail=SAMPLE_TEXTURE2D(_Relief,sampler_Relief,i.uv).rg*2-1;
+                    half3 relief = SAMPLE_TEXTURE2D(_Relief,sampler_Relief,i.uv).rgb;
+                    half2 detail = relief.rg * 2.h - 1.h;
+                    // Blue stores the short-range visibility baked from this head.
+                    // Restrict it to indirect light so the eyelids, nostrils and
+                    // the turn under the jaw still respond to actual scene lights.
+                    if (_SurfaceKind < .5h) faceVisibility = lerp(.58h, 1.h, relief.b);
                     n=PortraitDirection(n+_ReliefStrength*(detail.x*t+detail.y*b));
                 }
 
                 half3 view = SafeNormalize(GetWorldSpaceViewDir(i.world));
                 half glintWidth = saturate(length(fwidth(n)) * 1.8h);
-                half3 ambient = CastAmbient(broadNormal);
+                half3 ambient = CastAmbient(broadNormal) * faceVisibility;
                 half3 pigment = surface.rgb;
                 Light key = GetMainLight(TransformWorldToShadowCoord(i.world + broadNormal * .0015));
                 if (eye)
@@ -169,8 +181,16 @@ Shader "FirstGame/Galilee/Portrait surface"
                     // brightest flecks before adding the reflection of this scene's lights.
                     half luminance = Luminance(pigment);
                     pigment *= lerp(1.h, min(1.h, .42h / max(luminance, .001h)), iris);
-                    half irisRing = smoothstep(.038h, .074h, length(pigmentUV - irisCenter)) * iris;
-                    pigment *= 1.h + .30h * irisRing;
+                    float radius = length((pigmentUV - irisCenter) / .115);
+                    float edge = clamp(.5 * fwidth(radius), .025, .12);
+                    float pupilRadius = lerp(.42, .34, saturate(Luminance(key.color) * key.shadowAttenuation));
+                    half pupil = 1.h - smoothstep(pupilRadius-edge, pupilRadius+edge, radius);
+                    half limbus = smoothstep(.78h,.94h,radius) * iris;
+                    half fibers = iris * (1.h-pupil) * (1.h-limbus);
+                    // The atlas supplies the striations. In linear color a little warm
+                    // transmittance suffices; the aperture behind them absorbs light.
+                    pigment = (pigment + half3(.014h,.006h,.002h)*fibers) * (1.h-.4h*limbus);
+                    pigment = lerp(pigment, min(pigment,half3(.006h,.004h,.003h)), pupil);
                     half sclera = 1.h - iris;
                     half lid = smoothstep(.553h, .61h, i.painting.y);
                     pigment *= (1.h - .20h * lid) * lerp(half3(1,1,1), half3(.93h,.91h,.88h), sclera);
@@ -181,12 +201,11 @@ Shader "FirstGame/Galilee/Portrait surface"
                     // The lower dome picks up the room and the upper dome the sky.
                     // Both follow the corneal normal as the gaze or camera moves.
                     half3 reflection = reflect(-view, n);
-                    half sky = smoothstep(.33h, .94h, reflection.y);
+                    half sky = smoothstep(.58h, .95h, reflection.y);
                     half3 opening = SafeNormalize(key.direction + half3(0, .4h, 0));
-                    half aperture = smoothstep(.900h, .979h, dot(reflection, opening));
-                    // An open sky or doorway is much larger than the sun's specular
-                    // image. It stays visible under the upper lid in indirect light.
-                    rgb += ambient * (.012h + .061h * sky + .38h * aperture);
+                    half aperture = smoothstep(.974h, .998h, dot(reflection, opening));
+                    half grazing = pow(1.h - saturate(dot(view,n)), 5.h);
+                    rgb += ambient * (.018h + .18h * grazing) * (.19h * sky + aperture);
                 }
                 rgb += PortraitLight(pigment, n, b, view, glintWidth, key);
                 #ifdef _ADDITIONAL_LIGHTS

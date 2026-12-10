@@ -66,6 +66,9 @@ namespace PathOfDawn.Presentation
         Transform leftEye, rightEye;
         Vector3? eyeline;
         float bodyClock, actorPhase, eyeYaw, eyePitch, headYaw, headPitch;
+        float nextFixation;
+        Vector2 fixationOffset;
+        uint fixationSequence;
         RestingFinger[] fingers = Array.Empty<RestingFinger>();
 
         [Serializable] sealed class ExpressionCatalog { public int schema; public ActorExpressions[] actors; }
@@ -95,6 +98,10 @@ namespace PathOfDawn.Presentation
         Transform leftFoot, rightFoot;
         float desiredYaw = 180, nextBlink, blinkStart = -100;
         float speechStarted, speechBlend, faceClock, relaxedWeight, concernWeight, joyWeight;
+        AudioSource voiceSource;
+        AudioClip voiceClip;
+        GospelSpeechTrack speechTrack;
+        ExpressionCue expressionBeforeSpeech;
         string activeStoryExpressionKey;
         ExpressionCue expressionCue;
         Color garmentTint = Color.white;
@@ -200,6 +207,7 @@ namespace PathOfDawn.Presentation
             relaxed.Clear(); concerned.Clear(); joyful.Clear();
             HasSourceExpressionMap = false; expressionCue = ExpressionCue.Neutral;
             speechBlend = relaxedWeight = concernWeight = joyWeight = 0; speaking = false; activeStoryExpressionKey = null;
+            voiceSource = null; voiceClip = null; speechTrack = null;
             if (GospelHeroModelProfile.TryResolve(identity, out var heroPrefab, out string heroError))
             {
                 prefab = heroPrefab;
@@ -307,6 +315,9 @@ namespace PathOfDawn.Presentation
             hasMotionSample = false;
             visualRoot.rotation = Quaternion.Euler(0, desiredYaw, 0);
             uint seed = StableIdentityHash(identity + "|" + transform.parent?.name);
+            fixationSequence = seed;
+            fixationOffset = Vector2.zero;
+            nextFixation = bodyClock;
             nextBlink = Time.unscaledTime + 2.2f + seed % 230 * .01f;
             blinkStart = -100;
             faceClock = Time.unscaledTime;
@@ -425,9 +436,19 @@ namespace PathOfDawn.Presentation
                 yaw = Mathf.Atan2(ray.x, ray.z) * Mathf.Rad2Deg;
                 pitch = -Mathf.Atan2(ray.y, new Vector2(ray.x, ray.z).magnitude) * Mathf.Rad2Deg;
             }
-            float fixation = Mathf.Sin(bodyClock * 1.83f + actorPhase);
-            eyeYaw = Mathf.Lerp(eyeYaw, Mathf.Clamp(yaw + .78f * fixation, -15f, 15f), smoothEye);
-            eyePitch = Mathf.Lerp(eyePitch, Mathf.Clamp(pitch, -11f, 12f), smoothEye);
+            if (!eyeline.HasValue) fixationOffset = Vector2.zero;
+            else if (bodyClock >= nextFixation)
+            {
+                // Look from one eye to the other, occasionally down to the lips.
+                // The gaze rests on a feature between short saccades.
+                fixationSequence = unchecked(fixationSequence * 1664525u + 1013904223u);
+                int index = (int)(fixationSequence >> 30);
+                fixationOffset = index == 0 ? new Vector2(0, .9f) :
+                    new Vector2(index == 1 ? -.8f : index == 2 ? .8f : 0, -.2f);
+                nextFixation = bodyClock + .68f + ((fixationSequence >> 8) & 255) * .006f;
+            }
+            eyeYaw = Mathf.Lerp(eyeYaw, Mathf.Clamp(yaw + fixationOffset.x, -15f, 15f), smoothEye);
+            eyePitch = Mathf.Lerp(eyePitch, Mathf.Clamp(pitch + fixationOffset.y, -11f, 12f), smoothEye);
         }
 
         void UpdateKneeHem(int shape, Transform thigh, Transform knee)
@@ -491,11 +512,21 @@ namespace PathOfDawn.Presentation
             hasMotionSample = true;
         }
 
-        /// <summary>Presentation talking motion; it does not analyze or drive audio/Core state.</summary>
+        /// <summary>Pose preview and presenters without a recorded performance.</summary>
         public void SetSpeaking(bool value)
         {
-            if (value && !speaking) { speechStarted = Time.unscaledTime; expressionCue = ExpressionCue.Attentive; }
-            if (!value) { expressionCue = ExpressionCue.Neutral; activeStoryExpressionKey = null; }
+            if (value && !speaking)
+            {
+                speechStarted = Time.unscaledTime;
+                expressionBeforeSpeech = expressionCue;
+                expressionCue = ExpressionCue.Attentive;
+            }
+            if (!value)
+            {
+                expressionCue = speaking ? expressionBeforeSpeech : ExpressionCue.Neutral;
+                activeStoryExpressionKey = null;
+                voiceSource = null; voiceClip = null; speechTrack = null;
+            }
             speaking = value;
         }
 
@@ -509,8 +540,21 @@ namespace PathOfDawn.Presentation
             expressionCue = ExpressionCue.Attentive;
             string quest = (storyVoiceKey ?? "").Split(':')[0];
             if (quest == "parents-reunite" && ModelIdentity == "Mary") expressionCue = ExpressionCue.Concerned;
-            else if (quest == "nazareth-return" || quest == "pilgrim-spring") expressionCue = ExpressionCue.Gentle;
-            else if (quest == "birth-birth-good-news" || quest == "birth-manger-witnesses") expressionCue = ExpressionCue.Joy;
+            else if (storyVoiceKey == "birth-road-bethlehem:visit-elizabeth" || quest == "birth-name-jesus"
+                || quest == "birth-birth-good-news" || quest == "birth-manger-witnesses") expressionCue = ExpressionCue.Joy;
+            else if (storyVoiceKey == "birth-road-bethlehem:visit-mary" || storyVoiceKey == "birth-road-bethlehem:2"
+                || quest == "birth-birth-manger" || quest == "nazareth-departure" || quest == "nazareth-return"
+                || quest == "pilgrim-spring") expressionCue = ExpressionCue.Gentle;
+        }
+
+        public void SetRecordedSpeech(AudioSource source, string storyVoiceKey)
+        {
+            if (!source || !source.clip) { SetSpeaking(false); return; }
+            SetSpeaking(true, storyVoiceKey);
+            if (voiceSource == source && voiceClip == source.clip) return;
+            voiceSource = source;
+            voiceClip = source.clip;
+            speechTrack = GospelSpeechTrack.ForClip(voiceClip);
         }
 
         public void SetExpressionCue(ExpressionCue cue) => expressionCue = cue;
@@ -554,7 +598,9 @@ namespace PathOfDawn.Presentation
             float now = Time.unscaledTime;
             float dt = Mathf.Clamp(now - faceClock, 0, .1f); faceClock = now;
             float ease = 1 - Mathf.Exp(-9 * dt);
-            speechBlend = Mathf.Lerp(speechBlend, speaking ? 1 : 0, ease);
+            Vector3 recorded = RecordedMouth();
+            float accent = voiceSource ? Mathf.Clamp01((recorded.x + recorded.y + recorded.z) / 31f) : speaking ? 1 : 0;
+            speechBlend = Mathf.Lerp(speechBlend, accent, ease);
             relaxedWeight = Mathf.Lerp(relaxedWeight, expressionCue == ExpressionCue.Gentle ? 14 : expressionCue == ExpressionCue.Attentive ? 5 : 0, ease);
             concernWeight = Mathf.Lerp(concernWeight, expressionCue == ExpressionCue.Concerned ? 17 : 0, ease);
             joyWeight = Mathf.Lerp(joyWeight, expressionCue == ExpressionCue.Joy ? 16 : 0, ease);
@@ -563,47 +609,47 @@ namespace PathOfDawn.Presentation
                 blinkStart = now;
                 nextBlink = now + 3.05f + (StableIdentityHash(ModelIdentity + Mathf.FloorToInt(now)) % 220) * .01f;
             }
-            CurrentFaceWeights(now, out float blink, out float mouth);
-            SetFaceWeights(blinks, blink); SetFaceWeights(mouths, mouth);
-            SampleVisemes(now, out _, out float narrow, out float round);
-            SetFaceWeights(mouthI, narrow); SetFaceWeights(mouthO, round);
+            float blink = BlinkWeight(now);
+            Vector3 mouth = voiceSource ? recorded : PreviewMouth(now);
+            SetFaceWeights(blinks, blink); SetFaceWeights(mouths, mouth.x);
+            SetFaceWeights(mouthI, mouth.y); SetFaceWeights(mouthO, mouth.z);
             SetFaceWeights(relaxed, relaxedWeight); SetFaceWeights(concerned, concernWeight); SetFaceWeights(joyful, joyWeight);
             if (HasVisiblePortrait) SynchronizePortraitFace(blink, mouth);
         }
 
-        void CurrentFaceWeights(float now, out float blink, out float mouth)
+        float BlinkWeight(float now)
         {
             float t = now - blinkStart;
-            blink = (t < 0 || t > .18f ? 0 : t < .06f ? Mathf.SmoothStep(0, 1, t / .06f)
+            return (t < 0 || t > .18f ? 0 : t < .06f ? Mathf.SmoothStep(0, 1, t / .06f)
                 : t < .085f ? 1 : Mathf.SmoothStep(1, 0, (t - .085f) / .095f)) * 100;
-            SampleVisemes(now, out mouth, out _, out _);
         }
 
         static float Syllable(float t, float start, float peak, float end) =>
             t <= start || t >= end ? 0 : t < peak ? Mathf.SmoothStep(0, 1, (t - start) / (peak - start))
                 : Mathf.SmoothStep(1, 0, (t - peak) / (end - peak));
 
-        void SampleVisemes(float now, out float open, out float narrow, out float round)
+        Vector3 RecordedMouth() => voiceSource && speechTrack != null && voiceSource.isPlaying
+            ? speechTrack.At(voiceSource.time) : Vector3.zero;
+
+        Vector3 PreviewMouth(float now)
         {
-            // A/I/O shapes and closed-mouth pauses make a restrained generic
-            // speaking cycle. This deliberately makes no phoneme-sync claim.
+            if (!speaking) return Vector3.zero;
             float t = Mathf.Repeat(now - speechStarted, 1.18f);
-            open = speechBlend * (25 * Syllable(t, .00f, .08f, .17f) + 20 * Syllable(t, .40f, .48f, .59f));
-            narrow = speechBlend * 18 * Syllable(t, .19f, .26f, .36f);
-            round = speechBlend * 20 * Syllable(t, .66f, .75f, .87f);
+            return speechBlend * new Vector3(25 * Syllable(t, .00f, .08f, .17f) + 20 * Syllable(t, .40f, .48f, .59f),
+                18 * Syllable(t, .19f, .26f, .36f), 20 * Syllable(t, .66f, .75f, .87f));
         }
 
         void SynchronizePortraitFace()
         {
-            CurrentFaceWeights(Time.unscaledTime, out float blink, out float mouth);
-            SynchronizePortraitFace(blink, mouth);
+            float now = Time.unscaledTime;
+            Vector3 mouth = voiceSource ? RecordedMouth() : PreviewMouth(now);
+            SynchronizePortraitFace(BlinkWeight(now), mouth);
         }
 
-        void SynchronizePortraitFace(float blink, float mouth)
+        void SynchronizePortraitFace(float blink, Vector3 mouth)
         {
-            SetFaceWeights(portraitBlinks, blink); SetFaceWeights(portraitMouths, mouth);
-            SampleVisemes(Time.unscaledTime, out _, out float narrow, out float round);
-            SetFaceWeights(portraitMouthI, narrow); SetFaceWeights(portraitMouthO, round);
+            SetFaceWeights(portraitBlinks, blink); SetFaceWeights(portraitMouths, mouth.x);
+            SetFaceWeights(portraitMouthI, mouth.y); SetFaceWeights(portraitMouthO, mouth.z);
             SetFaceWeights(portraitRelaxed, relaxedWeight); SetFaceWeights(portraitConcerned, concernWeight); SetFaceWeights(portraitJoyful, joyWeight);
         }
 
@@ -881,6 +927,7 @@ namespace PathOfDawn.Presentation
         {
             eyeline = ConversationTarget = null;
             speaking = false; speechBlend = relaxedWeight = concernWeight = joyWeight = 0;
+            voiceSource = null; voiceClip = null; speechTrack = null;
             expressionCue = ExpressionCue.Neutral; activeStoryExpressionKey = null;
             foreach (var bindings in new[] { blinks, mouths, mouthI, mouthO, relaxed, concerned, joyful }) SetFaceWeights(bindings, 0);
             if (portraitCamera != null) portraitCamera.enabled = false;

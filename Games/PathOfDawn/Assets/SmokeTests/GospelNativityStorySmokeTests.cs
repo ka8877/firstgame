@@ -90,7 +90,7 @@ namespace PathOfDawn.SmokeTests
         IEnumerator ObserveActualAppVoice(string key)
         {
             Assert.That(App.Voice, Is.Not.Null);
-            Assert.That(App.Voice.ManifestLineCount, Is.EqualTo(28));
+            Assert.That(App.Voice.ManifestLines.Any(line => line.key == key), Is.True);
             yield return SmokeUi.WaitUntil(() => App.Voice.IsPlaying && !App.Voice.IsPending &&
                 App.Voice.CurrentKey == key && App.Voice.LastStartedKey == key &&
                 App.Voice.Source != null && App.Voice.Source.isPlaying && App.Voice.Source.time > .03f,

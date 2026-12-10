@@ -4,7 +4,6 @@ import argparse
 import hashlib
 from pathlib import Path
 
-import cv2
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter
@@ -28,6 +27,7 @@ def luminance(rgb):
 
 
 def prepare_skin(assets, source, dest):
+    import cv2
     if hashlib.sha256(source.read_bytes()).hexdigest() != "ff3e6ceba012b6be73f168b01145aeb4925f7db45b4790ab71b33a28e7ce644b":
         raise ValueError("Unexpected Old Eurasian Female skin")
 
@@ -70,8 +70,12 @@ def silver_hair(assets, dest):
         light = luminance(atlas)
         y, x = np.mgrid[:atlas.shape[0], :atlas.shape[1]]
         locks = .5 + .5 * np.sin(x * .089 + 1.2 * np.sin(y * .009 + x * .012))
-        silver = np.stack((light * 1.08 + 45 + 18 * locks, light * 1.04 + 39 + 19 * locks,
-                           light * .98 + 34 + 20 * locks), -1)
+        # Several locks retain walnut under the translucent grey fibers. The
+        # strongest light comes off individual combed strands at the temples.
+        ribbon = smooth(.32, .87, locks)
+        silver = np.stack((light * 1.06 + 48 + 37 * ribbon,
+                           light * 1.07 + 45 + 37 * ribbon,
+                           light * 1.08 + 41 + 36 * ribbon), -1)
         if name == "groom":
             silver = mix(atlas[:, :, :3], silver, smooth(12, 120, atlas[:, :, 3]))
         atlas[:, :, :3] = silver

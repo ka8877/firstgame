@@ -914,7 +914,17 @@ namespace PathOfDawn.Presentation
                 && Readable(View.transform.position, View.transform.rotation);
             ConversationScreenSeparation = conversationReady ? PairScreenSeparation(View.transform.position, View.transform.rotation) : 0;
             if (!conversationReady) ConversationObstructionCount = 0;
+            if (IsSpeakerCloseup)
+            {
+                if (dialogueFocus == null) dialogueFocus = GospelPortraitFocus.Attach(transform);
+                var head = travelerSpeaking ? bodyPoints[0] : conversationPoints[0];
+                float distance = Vector3.Dot(head - View.transform.position, View.transform.forward);
+                dialogueFocus.FocusAt(Mathf.Max(0, distance));
+            }
+            else dialogueFocus?.Clear();
         }
+
+        GospelPortraitFocus dialogueFocus;
 
         void ResetAvoidance()
         {
@@ -937,7 +947,7 @@ namespace PathOfDawn.Presentation
         }
 
         void ReleasePointer() { mouseOrbit = false; orbitTouchId = -1; pendingUiLook = Vector2.zero; }
-        void OnDisable() { ReleasePointer(); ResetAvoidance(); }
+        void OnDisable() { dialogueFocus?.Clear(); ReleasePointer(); ResetAvoidance(); }
         static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
     }
 }

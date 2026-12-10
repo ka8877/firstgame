@@ -99,6 +99,7 @@ namespace FirstGame.Editor
                 // The current adventure plays its chapter scores through GospelStorybookAudio.
                 // Keep the original Journey title music in the project for the older player.
                 candidates.Add("Assets/Resources/Audio/dawn-on-galilee.ogg");
+                AddUnusedVoiceTakes(candidates);
             }
             // The current field retains temple props, reading illustrations and
             // SoftGlow. Earlier source art remains editable and is restored byte
@@ -223,6 +224,31 @@ namespace FirstGame.Editor
                 return new Scope(record);
             }
             catch { Restore(record, "restored-after-exclusion-error"); throw; }
+        }
+
+        static void AddUnusedVoiceTakes(List<string> candidates)
+        {
+            const string folder = "Assets/Resources/Voice/GospelNativity";
+            var used = new HashSet<string>(StringComparer.Ordinal);
+            foreach (string filename in new[] { "nativity-voice.json", "visitation-voice.json" })
+            {
+                var manifest = JsonUtility.FromJson<PathOfDawn.Presentation.GospelNativityVoice.Manifest>(
+                    File.ReadAllText(folder + "/" + filename));
+                if (manifest?.lines == null || manifest.lines.Length == 0)
+                    throw new BuildFailedException("Cannot verify the current voice cast in " + filename);
+                foreach (var line in manifest.lines)
+                {
+                    string path = "Assets/Resources/" + line.resourcePath + ".ogg";
+                    if (!File.Exists(path))
+                        throw new BuildFailedException("Missing voice recording " + path);
+                    used.Add(path);
+                }
+            }
+            foreach (string filename in Directory.GetFiles(folder, "*.ogg"))
+            {
+                string path = filename.Replace('\\', '/');
+                if (!used.Contains(path)) candidates.Add(path);
+            }
         }
 
         static void AddChildrenExcept(List<string> candidates, string directory, params string[] retainedNames)

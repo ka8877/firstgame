@@ -454,7 +454,11 @@ namespace PathOfDawn.Presentation
             // The opening camera observes +Z-facing actors from +Z. Light
             // through the open front of these sets, then restore the actual
             // exploration sun's complete world rotation on stage exit.
-            if (observedSun != null) observedSun.transform.rotation = Quaternion.Euler(43, 147, 0);
+            // Bounce from the open limestone courtyard fills the sockets under
+            // the headcloth; keep a cooler skylight above and earth below.
+            bool courtyard = IsCourtyardHouse(key);
+            if (observedSun != null)
+                observedSun.transform.rotation = courtyard ? Quaternion.Euler(33, 167, 0) : Quaternion.Euler(43, 147, 0);
             bool night = key == "hillside" || key == "workshop"
                 || key == "stable" && story.CurrentQuest.Id != "birth-name-jesus"
                 || key == "road" && story.CurrentQuest.Id == "birth-nazareth-growth"
@@ -462,10 +466,23 @@ namespace PathOfDawn.Presentation
             vista.SetColor("_Tint", night ? new Color(.22f, .29f, .46f) : Color.white);
             cameraView.clearFlags = night ? CameraClearFlags.SolidColor : savedClear;
             cameraView.backgroundColor = night ? new Color(.045f, .068f, .12f) : savedBackground;
-            if (!night) return;
+            if (!night)
+            {
+                if (courtyard)
+                {
+                    RenderSettings.ambientMode = AmbientMode.Trilight;
+                    RenderSettings.ambientSkyColor = new Color(.68f, .76f, .86f);
+                    RenderSettings.ambientEquatorColor = new Color(.59f, .55f, .50f);
+                    RenderSettings.ambientGroundColor = new Color(.40f, .32f, .29f);
+                    if (observedSun != null) observedSun.color = new Color(1f, .94f, .86f);
+                }
+                return;
+            }
             // Grade the sky, distant hills and the same scene sun together.
-            RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(.22f, .26f, .34f);
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(.28f, .33f, .46f);
+            RenderSettings.ambientEquatorColor = new Color(.31f, .27f, .26f);
+            RenderSettings.ambientGroundColor = new Color(.19f, .15f, .14f);
             if (observedSun != null)
             {
                 observedSun.color = new Color(.74f, .80f, 1);

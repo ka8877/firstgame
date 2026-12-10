@@ -1,0 +1,134 @@
+{
+  "sourceRevision": "9d57cdf9da3cec41a5c02f0e42ba0f3127b236bf",
+  "artRoot": "Games/PathOfDawn/Assets/Resources/Art",
+  "sampler": "lcm",
+  "scheduler": "discrete",
+  "workSize": [
+    448,
+    576
+  ],
+  "outputSize": [
+    640,
+    800
+  ],
+  "tools": [
+    {
+      "name": "stable-diffusion.cpp",
+      "license": "MIT",
+      "source": "https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1218-1f84309",
+      "linuxCpuReleaseSHA256": "e5e609cb3c200defa9ba501bff5a9d866a58ae17b392dd70aeacb4096fbfa284"
+    },
+    {
+      "name": "DreamShaper 8 LCM",
+      "license": "CreativeML Open RAIL-M",
+      "source": "https://huggingface.co/Lykon/dreamshaper-8-lcm",
+      "quantization": "https://huggingface.co/stduhpf/dreamshaper-8LCM-im-GGUF-sdcpp/blob/b0051c4601f86bac18bd5e5e50d9210ccad25ca1/dreamshaper_8LCM-iq4_nl-imv2.gguf",
+      "sha256": "393727e29b3ee0611a2baae1233519bcd22e1a9aa3f20cd93222c4ff0baf8cca"
+    },
+    {
+      "name": "U²-NetP",
+      "license": "Apache-2.0",
+      "source": "https://github.com/xuebinqin/U-2-Net",
+      "onnx": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx",
+      "sha256": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8"
+    }
+  ],
+  "roles": {
+    "Mary": {
+      "guide": "GospelIllustrated/Portraits/Mary.png",
+      "guideSHA256": "6cbafd1648a44bd0b52c3db88607611c9f6f005d52a796e6475eb8cc597031e9",
+      "seed": 412712,
+      "strength": 0.47,
+      "steps": 7,
+      "cfg": 1.55,
+      "file": "GospelIllustrated/Portraits/Mary.png",
+      "outputSHA256": "835a88b2508ae126a875efe559d691d8d48038a4d3f94174de26616efa28094a",
+      "prompt": "Mary of Galilee, madder red dress and a deep teal headveil covering her crown and shoulders. Warm young Levantine woman, honey olive skin, dark wavy hair, kind dark eyebrows and gentle confident smile, finely woven ochre border along her green veil.. Hand painted historical RPG character portrait, three quarter view. Refined painterly planes, attentive expressive hazel-brown eyes, natural adult proportions, traditional wool and linen texture, warm side lighting, dark slate backdrop.",
+      "negative": "photographic headshot, doll, wax, harsh shadow, modern clothing, fantasy armor, halos, inscription, jewelry, logo, frame, detached face, giant eyes, long neck, cropped top of head, blank expression"
+    },
+    "Joseph": {
+      "guide": "GospelIllustrated/Portraits/Joseph.png",
+      "guideSHA256": "8dd4bdd3adc981b845485dc6c06f7fa84fb7b859461a2563a97d1904933f1a64",
+      "seed": 462791,
+      "strength": 0.67,
+      "steps": 6,
+      "cfg": 1.0,
+      "file": "GospelIllustrated/Portraits/Joseph.png",
+      "outputSHA256": "7fc326e4c837a9dd95485857f00529b148821dc34219c2e6fcb3780184905a05",
+      "prompt": "Joseph the carpenter at Nazareth, handsome seasoned man around forty with curly chestnut hair and a short thick beard, clear amber brown eyes, olive complexion, reassuring smile lines, elegant brown leather work apron over a deep earth-brown wool tunic with a russet woven border. Exquisite painterly character portrait for a historical narrative RPG, Levantine heritage, elegant ink and opaque gouache illustration, hand-painted refined illustration, natural facial proportions, expressive almond shaped eyes with tiny clear light reflections, gently asymmetrical features, confident brushstrokes and subtle paper grain, richly layered garment folds, warm light from the upper left, soft cool shadow, bust portrait isolated against flat muted dark teal studio background, no writing",
+      "negative": "photographic headshot, doll, wax, harsh shadow, modern clothing, fantasy armor, halos, inscription, jewelry, logo, frame, detached face, giant eyes, long neck, cropped top of head, blank expression"
+    },
+    "JesusAdult": {
+      "guide": "GospelLiving/portraits.png",
+      "guideSHA256": "99bf5ab6230dbfe90f5bfd3d64e7e60648023aa549a1b67948a60ee6350592a3",
+      "seed": 154607,
+      "strength": 0.64,
+      "steps": 6,
+      "cfg": 1.0,
+      "file": "GospelIllustrated/Portraits/JesusAdult.png",
+      "outputSHA256": "b57ed7e3e87355a871bfa6f80d33f60726d92b036af34526fbaaf9188ace306e",
+      "prompt": "An exceptionally handsome adult Galilean man of about thirty, Jesus of Nazareth, shoulder-length wavy dark chestnut hair, carefully shaped short dark beard and handsome defined jawline, compassionate focused warm brown gaze, straight refined Levantine nose. A madder-red wool mantle with a bound stripe on a cream linen tunic. Calm, wise inviting expression, graceful three-quarter turn.. Exquisite painterly character portrait for a historical narrative RPG, Levantine heritage, elegant ink and opaque gouache illustration, hand-painted refined illustration, natural facial proportions, expressive almond shaped eyes with tiny clear light reflections, gently asymmetrical features, confident brushstrokes and subtle paper grain, richly layered garment folds, warm light from the upper left, soft cool shadow, bust portrait isolated against flat muted dark teal studio background, no writing",
+      "negative": "photographic headshot, doll, wax, harsh shadow, modern clothing, fantasy armor, halos, inscription, jewelry, logo, frame, detached face, giant eyes, long neck, cropped top of head, blank expression",
+      "uiCrop": [
+        126,
+        11,
+        590,
+        591
+      ]
+    },
+    "JesusChild": {
+      "guide": "GospelLiving/portraits.png",
+      "guideSHA256": "99bf5ab6230dbfe90f5bfd3d64e7e60648023aa549a1b67948a60ee6350592a3",
+      "seed": 885003,
+      "strength": 0.5,
+      "steps": 7,
+      "cfg": 1.55,
+      "file": "GospelIllustrated/Portraits/JesusChild.png",
+      "outputSHA256": "9397d1f3c830333847a34e6b4e454d56aa8e0869e4c201ed78015e8005ec1aa0",
+      "prompt": "A twelve-year-old Galilean boy, Jesus as a child, kind curious and lively dark eyes and youthful cheeks, fluffy tousled chestnut curls, warm olive skin, cream linen tunic and a folded muted blue wool wrap, youthful gentle smile. Hand painted historical RPG character portrait, three quarter view. Refined painterly planes, attentive expressive hazel-brown eyes, natural adult proportions, traditional wool and linen texture, warm side lighting, dark slate backdrop.",
+      "negative": "photographic headshot, doll, wax, harsh shadow, modern clothing, fantasy armor, halos, inscription, jewelry, logo, frame, detached face, giant eyes, long neck, cropped top of head, blank expression",
+      "uiCrop": [
+        112,
+        17,
+        560,
+        577
+      ]
+    },
+    "Teacher": {
+      "guide": "GospelIllustrated/Portraits/Teacher.png",
+      "guideSHA256": "88894d9139c68c0e1f76b90c9d728dbaaa433f6e760c145669592891070bf3f4",
+      "seed": 635713,
+      "strength": 0.51,
+      "steps": 7,
+      "cfg": 1.55,
+      "file": "GospelIllustrated/Portraits/Teacher.png",
+      "outputSHA256": "116b9acbe292594712bc1ef9975d5166165bfce4e2c021b7717b884c4cacb785",
+      "prompt": "A sixty-eight-year-old Levantine scholar, expressive silver eyebrows, intelligent eyes and softly silver short hair, full carefully combed grey beard, warm skin and laugh lines, dark aubergine plum mantle over olive linen with buff headcloth. Hand painted historical RPG character portrait, three quarter view. Refined painterly planes, attentive expressive hazel-brown eyes, natural adult proportions, traditional wool and linen texture, warm side lighting, dark slate backdrop.",
+      "negative": "photographic headshot, doll, wax, harsh shadow, modern clothing, fantasy armor, halos, inscription, jewelry, logo, frame, detached face, giant eyes, long neck, cropped top of head, blank expression"
+    },
+    "Shepherd": {
+      "guide": "GospelIllustrated/Portraits/Shepherd.png",
+      "guideSHA256": "5f1328d61f79ec64784ab9a9dc35186b2a0caa3a7e3433779ede6d0215146b9c",
+      "seed": 632605,
+      "strength": 0.59,
+      "steps": 7,
+      "cfg": 1.55,
+      "file": "GospelIllustrated/Portraits/Shepherd.png",
+      "outputSHA256": "a560c782c7e0937e9ed70f63a958c329238ba8fe24d2941ff8486227e7146341",
+      "prompt": "A handsome young Galilean shepherd of twenty-one years, short curly dark hair, kind brown eyes, sun-warmed olive skin, a simple handmade ochre headband, field-olive woven mantle and unbleached natural linen tunic, asymmetrical open smile, adult human anatomy and realistic brown eyes. Hand painted historical RPG character portrait, three quarter view. Refined painterly planes, attentive expressive hazel-brown eyes, natural adult proportions, traditional wool and linen texture, warm side lighting, dark slate backdrop.",
+      "negative": "photographic headshot, doll, wax, harsh shadow, modern clothing, fantasy armor, halos, inscription, jewelry, logo, frame, detached face, giant eyes, long neck, cropped top of head, blank expression"
+    },
+    "Elizabeth": {
+      "guide": "GospelIllustrated/Portraits/Elizabeth.png",
+      "guideSHA256": "e7f595b13b41c25e92227cbb9ec9ce6f4b21006c4daaa0f77fb7a5d06d3c5ebe",
+      "seed": 421637,
+      "strength": 0.72,
+      "steps": 10,
+      "cfg": 1.65,
+      "file": "GospelIllustrated/Portraits/Elizabeth.png",
+      "outputSHA256": "f4256ab6ac54890228e7c40c315bb495ae6089a0352ecdc2e9c946ab5b88b3c0",
+      "prompt": "An exquisite hand painted historical RPG dialogue portrait of wise Elizabeth of Judea aged sixty-two, warmly greeting a relative, attentive affectionate hazel eyes, mature Levantine oval face, silver curls beneath an ivory linen headscarf, elegantly layered indigo-blue wool gown, subtly woven border, relaxed shoulders, beautiful character art, historic costume portrait from the chest upward, graceful three-quarter head turn, eyes emphasized in sharp focus, confident delicate ink edges, gorgeous painterly planes, warm soft side lighting, subtle ochre reflected light, smooth de-saturated dark teal backdrop, natural facial anatomy",
+      "negative": "photograph, doll, expressionless, wide stare, glossy plastic, harsh shadow, medieval costume, halo, fantasy jewelry, text, border, signature, hands, extra person"
+    }
+  }
+}

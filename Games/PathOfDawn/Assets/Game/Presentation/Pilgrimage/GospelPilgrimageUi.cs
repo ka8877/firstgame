@@ -591,7 +591,7 @@ namespace PathOfDawn.Presentation
                 OnVoiceEnabled?.Invoke(voiceEnabled);
             });
             B(box, "돌아가기", 545, 300, 477, 62, OnResume, true, true);
-            Text(box, "핵심 장면에는 한국어 음성이 재생됩니다.\n처음 클릭하거나 터치하면 소리가 시작됩니다.", 36, 306, 480, 81, 19, Quiet);
+            Text(box, "인물 대사와 해설은 한국어로 들을 수 있습니다.\n화면을 한 번 누르면 소리가 시작됩니다.", 36, 306, 480, 81, 19, Quiet);
         }
 
         public void ShowChapter(string title, string age, string summary, Action enter)
@@ -684,21 +684,17 @@ namespace PathOfDawn.Presentation
 
         void PaintPortrait(Transform parent, bool adult, float x, float y, float width, float height)
         {
+            Rect region = width <= 80 && height <= 80 ? new Rect(.14f, .34f, .72f, .62f) : new Rect(0, 0, 1, 1);
             IllustratedPortrait(parent, "Illustrated " + (adult ? "adult" : "young") + " Jesus portrait",
-                "jesus", adult, x, y, width, height, width <= 80 && height <= 80);
+                "jesus", adult, x, y, width, height, region);
         }
 
         IllustratedPortraitBinding IllustratedPortrait(Transform parent, string name, string identity, bool adult,
-            float x, float y, float width, float height, bool faceOnly = false)
+            float x, float y, float width, float height, Rect region)
         {
             var texture = string.IsNullOrWhiteSpace(identity) ? null : characterPortraitProvider?.Invoke(identity, adult);
             var image = Rect(parent, name, x, y, width, height).gameObject.AddComponent<RawImage>();
             image.texture = texture; image.raycastTarget = false; image.enabled = texture != null;
-            // The compact HUD spends its pixels on the head. Larger status
-            // and dialogue panels retain the illustrated shoulders and drape.
-            // The authored set shares this safe head region; neither crop
-            // stretches an image or changes the actual world character.
-            Rect region = faceOnly ? new Rect(.14f, .34f, .72f, .62f) : new Rect(0, 0, 1, 1);
             if (texture != null) image.uvRect = PortraitCrop(texture, region, width, height);
             var binding = new IllustratedPortraitBinding { Image = image, Identity = identity, Adult = adult,
                 Available = texture != null, SourceRegion = region, Width = width, Height = height };
