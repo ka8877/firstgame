@@ -1,0 +1,23 @@
+Path of Dawn | Korean dialogue cast
+
+The recordings were synthesized locally with Supertone Supertonic 2 using the
+speaker styles supplied with that model. The female presets distinguish Mary (F1),
+Elizabeth (F5), and the narrator (F3). Joseph uses M2. The twelve-year-old and
+adult Jesus use M1 and M3. The other male roles share presets with individual
+direction. The game plays the finished mono recordings at their recorded pitch.
+
+MODEL: Supertone/supertonic-2, revision 75e6727618a02f323c720cba9478152d4bc16ca4.
+MODEL TERMS: BigScience Open RAIL-M, paragraph 6 on generated output.
+Full license: Tools/Voice/Licenses/Supertonic2-OpenRAIL-M.txt.
+Upstream: https://huggingface.co/Supertone/supertonic-2
+
+AUTHORING: render-voice.py --model-dir /path/to/supertonic2 --helper /path/to/helper.py
+requires NumPy, onnxruntime, soundfile and ffmpeg. supertonic-model.json specifies
+the exact hashes of the four ONNX models, configuration, ten stock speaker styles,
+and the upstream MIT reference helper. No service, inference code, speaker
+embeddings, or model weights are shipped with the game.
+
+VERIFY: verify-voice.py --model-dir /path/to/faster-whisper-small --output cast-asr.json
+checks the current subtitle, recording and manifest hashes, decoded signal,
+per-line pitch range and independent Korean recognition. The engine import and
+play-mode tests check voice identity and playback on the visible game turns.

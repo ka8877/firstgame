@@ -36,3 +36,10 @@ Source member: skins/onlytheghosts_old_eurasian_female/old_eurasian_female_diffu
 Source SHA-256: ff3e6ceba012b6be73f168b01145aeb4925f7db45b4790ab71b33a28e7ce644b
 https://files.makehumancommunity.org/asset_packs/skins01/skins01_cc0.zip
 https://creativecommons.org/publicdomain/zero/1.0/
+
+The dialogue and status illustrations were painted locally from the project's existing character studies using the CPU build of stable-diffusion.cpp and DreamShaper 8 LCM at fixed seeds. Mary, Elizabeth, Joseph, the teacher and the shepherd retain the baseline illustrations as studio guides. The child and adult Jesus use the project's original two bust studies in GospelLiving/portraits.png, dressed in the blue and madder palettes of their playable models. The cutouts use U²-NetP foreground matting. No inference models ship in the player. Elizabeth's source costume/face and the CC0 MakeHuman skin retain their preceding credits.
+
+Portrait authoring records and model licenses: Tools/Art/GalileeAtelier/portrait-painting.json
+https://github.com/leejet/stable-diffusion.cpp
+https://huggingface.co/Lykon/dreamshaper-8-lcm
+https://github.com/xuebinqin/U-2-Net
