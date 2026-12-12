@@ -1,121 +1,71 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>PathOfDawn</title>
-  <link rel="icon" href="data:,">
-  <style>
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; background: #080d14; }
-    body { display: grid; place-items: center; }
-    #unity-container { position: relative; width: min(100vw, 177.777778vh); height: min(100vh, 56.25vw); background: radial-gradient(ellipse at 50% 20%, #353859, #11182b 70%); }
-    #unity-canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; -webkit-user-select: none; user-select: none; }
-    #unity-loading-bar { position: absolute; inset: 0; display: grid; place-content: center; gap: 20px; padding: 24px; text-align: center; background: radial-gradient(ellipse at 50% 20%, #353859, #11182b 70%); }
-    #unity-loading-bar h1 { margin: 0; color: #e7cb88; font-weight: 500; font-size: clamp(20px, 3vw, 40px); }
-    #unity-loading-bar p { margin: 0; color: #c9d7df; }
-    progress { width: min(340px, 70vw); height: 8px; accent-color: #d6b86f; margin: auto; }
-    #unity-warning { position: absolute; top: 14px; left: 5%; right: 5%; z-index: 3; display: grid; gap: 8px; }
-    #unity-warning:empty { display: none; }
-    .warning { padding: 12px 18px; background: #443720; color: #fff0cb; border-radius: 6px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
-    .warning.error { background: #4f202b; color: #fff; }
-    #orientation-guide { display: none; position: fixed; inset: 0; z-index: 10; padding: max(28px, env(safe-area-inset-top)) 28px; background: #0b121ef2; color: #f4eedf; text-align: center; align-content: center; justify-items: center; gap: 20px; }
-    #orientation-guide h2 { margin: 0; font-size: 28px; font-weight: 500; }
-    #orientation-guide p { max-width: 30ch; line-height: 1.8; color: #b9c6ca; margin: 0; }
-    #orientation-guide button { min-height: 48px; border: 1px solid #bba36e; border-radius: 24px; background: #e5d2a5; color: #142027; padding: 12px 24px; font: inherit; cursor: pointer; }
-    #orientation-guide .secondary { background: transparent; color: #e5d2a5; border-color: #58606a; }
-    @media (pointer: coarse) and (orientation: portrait) { #orientation-guide:not([hidden]) { display: grid; } }
-    @supports (height: 100dvh) { #unity-container { width: min(100vw, 177.777778dvh); height: min(100dvh, 56.25vw); } }
-    [hidden] { display: none !important; }
-  </style>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#162f46">
+<title>예수님의 길 · 깊은 데로</title>
+<link rel="preload" as="image" href="art/title.webp">
+<link rel="stylesheet" href="lake.css">
 </head>
-<body>
-  <main id="unity-container" aria-label="PathOfDawn">
-    <canvas id="unity-canvas" width="1280" height="720" tabindex="0" aria-label="PathOfDawn 게임 화면" data-unity-state="loading"></canvas>
-    <div id="unity-loading-bar" role="status" aria-live="polite">
-      <h1>PathOfDawn</h1>
-      <p id="loading-label">이야기를 준비하고 있습니다…</p>
-      <progress id="unity-progress" max="1" value="0" aria-label="게임 불러오기"></progress>
-      <p style="font-size:12px;opacity:.75">시작 화면을 누르면 배경음악이 함께합니다.</p>
-    </div>
-    <div id="unity-warning" role="alert" aria-live="assertive"></div>
-  </main>
-  <aside id="orientation-guide" aria-label="모바일 화면 안내">
-    <span aria-hidden="true" style="font-size:48px">↻</span>
-    <h2>가로로 펼쳐지는 이야기</h2>
-    <p>휴대폰을 가로로 돌리면 그림과 대사를 더 크게 볼 수 있습니다.</p>
-    <button id="landscape-start" type="button">전체화면으로 시작</button>
-    <button id="portrait-start" class="secondary" type="button">현재 화면에서 시작</button>
-  </aside>
-  <script>
-    // Loader variables and createUnityInstance API follow Unity 6000.3's official Default template.
-    // CSS fits the authored 16:9 composition to the viewport; Unity resizes the render target itself.
-    var canvas = document.querySelector("#unity-canvas");
-    var loading = document.querySelector("#unity-loading-bar");
-    var warningBanner = document.querySelector("#unity-warning");
-    function unityShowBanner(message, type) {
-      var entry = document.createElement("div");
-      entry.className = "warning" + (type === "error" ? " error" : "");
-      entry.textContent = String(message);
-      warningBanner.appendChild(entry);
-      if (type === "error") {
-        canvas.dataset.unityState = "error";
-        loading.hidden = true;
-      } else {
-        window.setTimeout(function () { entry.remove(); }, 7000);
-      }
-    }
-    var buildUrl = "Build";
-    var loaderUrl = buildUrl + "/e727bc677bd4ddec581384c5e9ef18ff.loader.js";
-    var config = {
-      arguments: [],
-      dataUrl: buildUrl + "/fc97edd2ea433b1538d42bc094ea7c4a.data.unityweb",
-      frameworkUrl: buildUrl + "/65ca3a456fba8cc5e17a8e0545babf27.framework.js.unityweb",
-      codeUrl: buildUrl + "/ad2891a961016c09ce87bb65fb5c2073.wasm.unityweb",
-      streamingAssetsUrl: "StreamingAssets",
-      companyName: "FirstGame",
-      productName: "PathOfDawn",
-      productVersion: "0.1.0",
-      showBanner: unityShowBanner,
-      matchWebGLToCanvasSize: true,
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
-    };
-    // This stable page path preserves browser save storage when build file hashes change.
-    // Expose only the actual public asset URL for smoke checks; no game state is exposed.
-    canvas.dataset.dataUrl = new URL(config.dataUrl, window.location.href).href;
-    var orientationGuide = document.querySelector("#orientation-guide");
-    document.querySelector("#portrait-start").addEventListener("click", function () {
-      orientationGuide.hidden = true;
-      canvas.focus();
-    });
-    document.querySelector("#landscape-start").addEventListener("click", async function () {
-      orientationGuide.hidden = true;
-      try {
-        if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
-        if (screen.orientation && screen.orientation.lock) await screen.orientation.lock("landscape");
-      } catch (_) { /* Unsupported on some mobile browsers; physical rotation remains available. */ }
-      canvas.focus();
-    });
-    var script = document.createElement("script");
-    script.src = loaderUrl;
-    script.onerror = function () {
-      unityShowBanner("게임 파일을 불러오지 못했습니다. 연결을 확인한 뒤 페이지를 다시 열어 주세요.", "error");
-    };
-    script.onload = function () {
-      createUnityInstance(canvas, config, function (progress) {
-        document.querySelector("#unity-progress").value = progress;
-        document.querySelector("#loading-label").textContent = "이야기를 준비하고 있습니다… " + Math.round(progress * 100) + "%";
-      }).then(function () {
-        loading.hidden = true;
-        if (canvas.dataset.unityState !== "error") canvas.dataset.unityState = "ready";
-        canvas.focus();
-      }).catch(function (message) {
-        unityShowBanner("게임을 시작하지 못했습니다.\n" + String(message), "error");
-      });
-    };
-    document.body.appendChild(script);
-  </script>
-</body>
-</html>
-
+<body class="home">
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="boat" viewBox="0 0 56 46"><path d="M7 32Q24 40 49 31L42 38Q29 43 14 39ZM26 2V32M23 7Q22 18 9 27L23 26ZM30 5Q45 16 47 27L30 29Q35 18 30 5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="book" viewBox="0 0 32 32"><path d="M16 9Q10 5 3 6V24Q11 23 16 27Q21 23 29 24V6Q21 5 16 9V27M7 12L12 13M7 16L12 17M20 12L25 11M20 16L25 15"/></symbol>
+ <symbol id="view" viewBox="0 0 32 32"><path d="M3 10V4H10M22 4H29V10M3 22V28H10M22 28H29V22M8 17Q16 7 24 17Q16 26 8 17Z"/><circle cx="16" cy="17" r="2"/></symbol>
+ <symbol id="cog" viewBox="0 0 32 32"><path d="M13 3H19L20 7L24 8L27 7L30 12L27 15V18L30 21L27 26L23 24L20 26L19 29H13L12 25L8 24L5 26L2 21L5 18V14L2 12L5 7L9 8L12 6Z"/><circle cx="16" cy="16" r="5"/></symbol>
+ <symbol id="star" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" d="M20 0Q22 16 36 20Q22 23 20 40Q18 24 4 20Q18 16 20 0Z"/></symbol>
+ <symbol id="fish" viewBox="0 0 50 40"><path d="M4 10Q29 7 39 22L48 13L45 31L37 24Q17 30 4 10Z M7 30Q20 26 31 12M22 12L27 5L32 13"/></symbol>
+</svg>
+<main id="game">
+ <div id="world"></div><div id="vignette"></div>
+ <div id="hud" hidden>
+  <div id="top">
+   <button id="map" title="지도와 여정 기록 (M)" aria-label="지도 열기"><canvas id="radar" width="264" height="264"></canvas><span>북</span></button>
+   <div id="mission"><small><svg><use href="#star"/></svg>깊은 데로</small><span id="task"></span></div>
+  </div>
+  <div id="icons">
+   <button id="viewBtn" aria-label="시점 바꾸기" title="시점 전환 (V)"><svg><use href="#view"/></svg></button>
+   <button id="journalBtn" title="성경과 여정 (J)" aria-label="성경과 여정"><svg><use href="#book"/></svg></button>
+   <button id="settingsBtn" title="설정 (Esc)" aria-label="설정"><svg><use href="#cog"/></svg></button>
+  </div>
+  <div id="markers"></div><div id="reticle"></div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <div id="keys"><span>WASD</span> 걷기　<span>드래그</span> 둘러보기　<span>E</span> 대화·행동</div>
+  <button id="act" hidden><kbd>E</kbd><span></span><b>›</b></button>
+ </div>
+ <div id="location" hidden><small></small><strong></strong></div>
+ <div id="toast" role="status" hidden></div>
+ <div id="cinema" hidden></div>
+ <section id="title">
+  <div class="artwork"></div>
+  <div class="breeze"></div>
+  <div id="titleCopy">
+   <div class="crest"><i></i><svg><use href="#boat"/></svg><i></i></div>
+   <h1>예수님의 길</h1>
+   <div class="chapter"><span>첫 번째 장</span>깊은 데로</div>
+   <div class="menulist">
+    <button class="illuminated" id="begin">여정 시작</button>
+    <button class="quiet" id="new" hidden>처음부터</button>
+   </div>
+  </div>
+  <div class="corner">나사렛 <i>✦</i> 요단강 <i>✦</i> 갈릴리</div>
+  <button id="titleOptions" aria-label="설정"><svg><use href="#cog"/></svg></button>
+  <div id="load" hidden>여정 준비 중…</div>
+ </section>
+ <section id="dialogue" hidden aria-live="polite">
+  <div id="illustration"></div><div id="speaker"></div><div class="speech"><strong id="name"></strong><div id="line"></div><div id="replies"></div></div>
+  <button id="next" aria-label="다음 대사"><svg><use href="#star"/></svg></button>
+ </section>
+ <section id="action" hidden>
+  <small id="beat"></small><strong id="actionText"></strong><div id="meter"></div>
+  <button id="pull" class="illuminated"></button>
+ </section>
+ <section id="veil" hidden><article id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></article></section>
+ <div id="curtain"></div>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="town.js"></script><script src="home.js"></script><script src="land.js"></script><script src="river.js"></script><script src="shore.js"></script><script src="pilgrim.js"></script>
+<script src="sound.js"></script><script src="fishing.js"></script><script src="journey.js"></script>
+</body></html>
