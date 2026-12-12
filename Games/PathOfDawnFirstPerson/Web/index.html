@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#162f46">
+<title>예수님의 길 · 깊은 데로</title>
+<link rel="preload" as="image" href="art/title.webp">
+<link rel="stylesheet" href="lake.css">
+</head>
+<body class="home">
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="boat" viewBox="0 0 56 46"><path d="M7 32Q24 40 49 31L42 38Q29 43 14 39ZM26 2V32M23 7Q22 18 9 27L23 26ZM30 5Q45 16 47 27L30 29Q35 18 30 5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+ <symbol id="book" viewBox="0 0 32 32"><path d="M16 9Q10 5 3 6V24Q11 23 16 27Q21 23 29 24V6Q21 5 16 9V27M7 12L12 13M7 16L12 17M20 12L25 11M20 16L25 15"/></symbol>
+ <symbol id="view" viewBox="0 0 32 32"><path d="M3 10V4H10M22 4H29V10M3 22V28H10M22 28H29V22M8 17Q16 7 24 17Q16 26 8 17Z"/><circle cx="16" cy="17" r="2"/></symbol>
+ <symbol id="cog" viewBox="0 0 32 32"><path d="M13 3H19L20 7L24 8L27 7L30 12L27 15V18L30 21L27 26L23 24L20 26L19 29H13L12 25L8 24L5 26L2 21L5 18V14L2 12L5 7L9 8L12 6Z"/><circle cx="16" cy="16" r="5"/></symbol>
+ <symbol id="star" viewBox="0 0 40 40"><path fill="currentColor" stroke="none" d="M20 0Q22 16 36 20Q22 23 20 40Q18 24 4 20Q18 16 20 0Z"/></symbol>
+ <symbol id="fish" viewBox="0 0 50 40"><path d="M4 10Q29 7 39 22L48 13L45 31L37 24Q17 30 4 10Z M7 30Q20 26 31 12M22 12L27 5L32 13"/></symbol>
+</svg>
+<main id="game">
+ <div id="world"></div><div id="vignette"></div>
+ <div id="hud" hidden>
+  <div id="top">
+   <button id="map" title="지도와 여정 기록 (M)" aria-label="지도 열기"><canvas id="radar" width="264" height="264"></canvas><span>북</span></button>
+   <div id="mission"><small><svg><use href="#star"/></svg>깊은 데로</small><span id="task"></span></div>
+  </div>
+  <div id="icons">
+   <button id="viewBtn" aria-label="시점 바꾸기" title="시점 전환 (V)"><svg><use href="#view"/></svg></button>
+   <button id="journalBtn" title="성경과 여정 (J)" aria-label="성경과 여정"><svg><use href="#book"/></svg></button>
+   <button id="settingsBtn" title="설정 (Esc)" aria-label="설정"><svg><use href="#cog"/></svg></button>
+  </div>
+  <div id="markers"></div><div id="reticle"></div>
+  <div id="stick" aria-hidden="true"><i></i></div>
+  <div id="keys"><span>WASD</span> 걷기　<span>드래그</span> 둘러보기　<span>E</span> 대화·행동</div>
+  <button id="act" hidden><kbd>E</kbd><span></span><b>›</b></button>
+ </div>
+ <div id="location" hidden><small></small><strong></strong></div>
+ <div id="toast" role="status" hidden></div>
+ <div id="cinema" hidden></div>
+ <section id="title">
+  <div class="artwork"></div>
+  <div class="breeze"></div>
+  <div id="titleCopy">
+   <div class="crest"><i></i><svg><use href="#boat"/></svg><i></i></div>
+   <h1>예수님의 길</h1>
+   <div class="chapter"><span>첫 번째 장</span>깊은 데로</div>
+   <div class="menulist">
+    <button class="illuminated" id="begin">여정 시작</button>
+    <button class="quiet" id="new" hidden>처음부터</button>
+   </div>
+  </div>
+  <div class="corner">나사렛 <i>✦</i> 요단강 <i>✦</i> 갈릴리</div>
+  <button id="titleOptions" aria-label="설정"><svg><use href="#cog"/></svg></button>
+  <div id="load" hidden>여정 준비 중…</div>
+ </section>
+ <section id="dialogue" hidden aria-live="polite">
+  <div id="illustration"></div><div id="speaker"></div><div class="speech"><strong id="name"></strong><div id="line"></div><div id="replies"></div></div>
+  <button id="next" aria-label="다음 대사"><svg><use href="#star"/></svg></button>
+ </section>
+ <section id="action" hidden>
+  <small id="beat"></small><strong id="actionText"></strong><div id="meter"></div>
+  <button id="pull" class="illuminated"></button>
+ </section>
+ <section id="veil" hidden><article id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle"></article></section>
+ <div id="curtain"></div>
+</main>
+<script src="vendor/three.min.js"></script>
+<script src="town.js"></script><script src="home.js"></script><script src="land.js"></script><script src="river.js"></script><script src="shore.js"></script><script src="pilgrim.js"></script>
+<script src="sound.js"></script><script src="fishing.js"></script><script src="journey.js"></script>
+</body></html>

@@ -237,7 +237,18 @@ GOSPEL_CAST = {
 }
 
 
+GOSPEL_DEEP_WATER = {
+    **GOSPEL_CAST,
+    'name': 'gospel-deep-water',
+    'revisions': {**GOSPEL_CAST['revisions'], 'PathOfDawn': 'gospel-deep-water-2026-12-13'},
+    'contents': {**GOSPEL_CAST['contents'], 'PathOfDawn': 'gospel-deep-water-0.1.0'},
+    'reportRoots': {**GOSPEL_CAST['reportRoots'], 'PathOfDawn': 'Artifacts/Validation/GospelDeepWater'},
+}
+
+
 def contract(name):
+    if name == 'gospel-deep-water':
+        return GOSPEL_DEEP_WATER
     if name == 'gospel-cast':
         return GOSPEL_CAST
     if name == 'gospel-visitation':
